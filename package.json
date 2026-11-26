@@ -22,6 +22,7 @@
     "test:zones": "node scripts/audit-zones.mjs",
     "test:dupes": "node scripts/audit-duplicates.mjs",
     "test:round3": "node scripts/verify-round3.mjs",
+    "test:footer": "node scripts/verify-footer.mjs",
     "test:rewrite": "node scripts/verify-rewrite.mjs",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
