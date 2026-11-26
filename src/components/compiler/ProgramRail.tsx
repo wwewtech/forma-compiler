@@ -8,7 +8,6 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { ResizeHandle } from '@/components/ui/resize-handle';
-import { FormaMark } from '@/components/FormaMark';
 import { PROGRAM_PRESETS, ProgramPreset } from '../../compiler/presets';
 
 interface ProgramRailProps {
@@ -72,7 +71,7 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
   const railBody = (
     <div className="rail-body">
       <div className="rail-brand">
-        <FormaMark className="rail-logo" />
+        <img src="app-icon.png" alt="" className="rail-logo" aria-hidden="true" />
         <span className="rail-name">Форма</span>
       </div>
 

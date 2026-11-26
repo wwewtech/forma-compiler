@@ -780,8 +780,10 @@
 .rail-logo {
   width: 19px;
   height: 19px;
-  color: var(--ink);
   flex: none;
+  object-fit: contain;
+  /* Иконка приложения уже со своей подложкой, поэтому знак не перекрашиваем. */
+  image-rendering: -webkit-optimize-contrast;
 }
 
 .rail-name {
