@@ -56,7 +56,7 @@ export const TL_TABLE: readonly string[] = [
 ] as const;
 
 export const TL_DISPLAY_LABELS: readonly string[] = TL_TABLE.map((item) =>
-  item === '\n' ? 'Перенос строки (\\n)' : item,
+  item === '\n' ? 'Перенос строки' : item,
 );
 
 /**
@@ -110,7 +110,7 @@ export function lookTL(delim: string): number {
 }
 
 export function formatDelimiterDisplay(lexeme: string): string {
-  return lexeme === '\n' ? '\\n' : lexeme;
+  return lexeme === '\n' ? 'Перенос строки' : lexeme;
 }
 
 export interface TopRule {

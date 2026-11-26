@@ -98,6 +98,9 @@ jobs:
       - name: Дерево, хоткеи и прокрутка
         run: node scripts/verify-round4.mjs
 
+      - name: Подписи переноса строки
+        run: node scripts/verify-newline-label.mjs
+
       - name: Аудит вёрстки
         run: node scripts/audit.mjs
 
