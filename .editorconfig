@@ -1,0 +1,32 @@
+# Общие правила оформления кода для этого проекта.
+# Редакторы читают этот файл автоматически, поэтому не нужно
+# настраивать отступы вручную в каждом редакторе.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{ts,tsx,js,jsx,mjs,json}]
+indent_size = 2
+
+[*.css]
+indent_size = 2
+
+[*.md]
+# В markdown два пробела в конце строки — значимый перенос.
+trim_trailing_whitespace = false
+
+[*.rs]
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.toml]
+indent_size = 2

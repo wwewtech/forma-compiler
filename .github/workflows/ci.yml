@@ -74,6 +74,30 @@ jobs:
       - name: Сценарии интерфейса
         run: node scripts/e2e.mjs
 
+      - name: Панели и меню
+        run: node scripts/ux-fixes.mjs
+
+      - name: Возможности редактора
+        run: node scripts/ide-features.mjs
+
+      - name: Правая панель и таблицы
+        run: node scripts/verify-rewrite.mjs
+
+      - name: Зоны интерфейса без переполнений
+        run: node scripts/audit-zones.mjs
+
+      - name: Нет дублирующих кнопок
+        run: node scripts/audit-duplicates.mjs
+
+      - name: Таблицы, поля и строка этапов
+        run: node scripts/verify-round3.mjs
+
+      - name: Строка этапов в футере
+        run: node scripts/verify-footer.mjs
+
+      - name: Дерево, хоткеи и прокрутка
+        run: node scripts/verify-round4.mjs
+
       - name: Аудит вёрстки
         run: node scripts/audit.mjs
 
@@ -85,6 +109,9 @@ jobs:
 
       - name: Цвета кода
         run: node scripts/code-colors.mjs
+
+      - name: Синхронизация темы окна
+        run: node scripts/theme-sync.mjs
 
       - name: Сохранить скриншоты при падении
         if: failure()

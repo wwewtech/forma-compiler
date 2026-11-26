@@ -3,11 +3,35 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "description": "Среда компиляции модельного языка: лексер, синтаксис, семантика, ПОЛИЗ и стековая машина (вариант 112315)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wwewtech/forma-compiler.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wwewtech/forma-compiler/issues"
+  },
+  "homepage": "https://github.com/wwewtech/forma-compiler#readme",
+  "author": {
+    "name": "wwewtech",
+    "url": "https://github.com/wwewtech"
+  },
+  "keywords": [
+    "compiler",
+    "lexer",
+    "parser",
+    "semantic-analysis",
+    "poliz",
+    "tauri",
+    "react",
+    "typescript"
+  ],
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
     "test:unit": "tsx --test src/compiler/compiler.test.ts src/components/compiler/syntaxHighlight.test.ts",
     "test:e2e": "node scripts/e2e.mjs",
