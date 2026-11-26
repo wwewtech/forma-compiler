@@ -1,14 +1,13 @@
 import React, { useCallback, useState } from 'react';
+import { ResizeHandle } from '@/components/ui/resize-handle';
 
 export interface Column<Row> {
   key: string;
   label: string;
-  /** Rendered cell content. */
   cell: (row: Row, index: number) => React.ReactNode;
   className?: string;
   width: number;
   minWidth?: number;
-  /** Right-aligned numeric column. */
   align?: 'left' | 'right';
 }
 
@@ -26,10 +25,8 @@ const MIN_COLUMN = 44;
 const MAX_COLUMN = 900;
 
 /**
- * Table with independently resizable columns, the way spreadsheet and editor
- * panes behave: every column has an explicit pixel width, the table is exactly
- * as wide as its columns, and a filler cell absorbs any leftover space so
- * cells never overlap or collapse.
+ * Table with independently resizable columns. Widths are explicit pixels so
+ * cells never overlap; a filler column absorbs leftover space on the right.
  */
 export function DataTable<Row>({
   columns,
@@ -44,35 +41,12 @@ export function DataTable<Row>({
 
   const widthOf = (column: Column<Row>): number => widths[column.key] ?? column.width;
 
-  const startResize = useCallback(
-    (event: React.PointerEvent, column: Column<Row>) => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      const startX = event.clientX;
-      const startWidth = widthOf(column);
-      const min = column.minWidth ?? MIN_COLUMN;
+  const change = useCallback(
+    (column: Column<Row>, value: number) => {
       setDraggingKey(column.key);
-
-      const onMove = (moveEvent: PointerEvent) => {
-        const next = Math.min(MAX_COLUMN, Math.max(min, startWidth + (moveEvent.clientX - startX)));
-        onWidthsChange(column.key, Math.round(next));
-      };
-      const onUp = () => {
-        setDraggingKey(null);
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
-      };
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+      onWidthsChange(column.key, value);
     },
-    // widthOf closes over widths
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [onWidthsChange, widths],
+    [onWidthsChange],
   );
 
   const totalWidth = columns.reduce((sum, column) => sum + widthOf(column), 0);
@@ -93,21 +67,22 @@ export function DataTable<Row>({
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={column.align === 'right' ? 'col-right' : undefined}
-                aria-sort={undefined}
+                className={`${column.align === 'right' ? 'col-right' : ''} ${draggingKey === column.key ? 'is-resizing' : ''}`}
               >
                 <span className="th-label">{column.label}</span>
-                <span
-                  className={`col-resizer ${draggingKey === column.key ? 'is-dragging' : ''}`}
-                  role="separator"
-                  aria-orientation="vertical"
-                  aria-label={`Ширина столбца «${column.label}»`}
-                  title="Потяните, чтобы изменить ширину. Двойной клик — сброс"
-                  onPointerDown={(event) => startResize(event, column)}
-                  onDoubleClick={(event) => {
-                    event.stopPropagation();
+                <ResizeHandle
+                  orientation="vertical"
+                  label={`Ширина столбца «${column.label}»`}
+                  size={widthOf(column)}
+                  min={column.minWidth ?? MIN_COLUMN}
+                  max={MAX_COLUMN}
+                  direction="grow-positive"
+                  onChange={(value) => change(column, value)}
+                  onReset={() => {
+                    setDraggingKey(null);
                     onWidthsChange(column.key, column.width);
                   }}
+                  className="col-resizer"
                 />
               </th>
             ))}

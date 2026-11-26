@@ -2595,9 +2595,22 @@ input[type='range']::-moz-range-thumb {
 }
 
 .toast > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
+  border-radius: 4px;
   color: var(--text-faint);
   cursor: pointer;
+  transition: background-color 110ms ease-out, color 110ms ease-out;
+}
+
+.toast > button:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
 }
 
 .toast > button:hover {
@@ -2702,56 +2715,147 @@ input[type='range']::-moz-range-thumb {
   cursor: nwse-resize;
 }
 
-/* ---------- Единый вид ползунков ---------- */
+/* ---------- Единый разделитель ---------- */
 
-/* Все разделители выглядят и ведут себя одинаково: тонкая линия,
-   которая темнеет при наведении, и общая зона захвата. */
+/* Один компонент и один вид на все границы: библиотека, редактор,
+   инспектор, панели этапов и столбцы таблиц. Зона захвата — 10 px,
+   видимая линия — 1 px, отклик одинаковый. */
 
-.split-pane-handle,
-.rail-resizer,
-.col-resizer {
-  --handle-hit: 8px;
-  --handle-line: var(--line);
+.resize-handle {
+  position: relative;
+  flex: none;
   background: transparent;
   touch-action: none;
+  z-index: 15;
 }
 
-.split-pane-handle {
-  position: relative;
-}
-
-.col-resizer {
-  position: absolute;
-}
-
-.rail-resizer {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: block;
-  flex: none;
-  width: 6px;
-  max-width: 6px;
-  cursor: col-resize;
-}
-
-.rail-resizer::after {
+.resize-handle::after {
   content: '';
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 1px;
   background: var(--line);
   transition: background-color 120ms ease-out;
 }
 
-.rail-resizer:hover::after,
-.rail-resizer.is-dragging::after {
+.resize-handle-vertical::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.resize-handle-horizontal::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.resize-handle:hover::after,
+.resize-handle.is-dragging::after {
   background: var(--ink);
 }
+
+.resize-handle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* Разделитель библиотеки стоит на границе панели. */
+.rail-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  height: auto !important;
+}
+
+/* Разделитель столбцов живёт внутри заголовка таблицы. */
+.col-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 9 !important;
+  height: auto !important;
+}
+
+.col-resizer::after {
+  top: 6px;
+  bottom: 6px;
+}
+
+/* Вертикальный разделитель рабочей области растянут по высоте. */
+.workspace-resize-handle {
+  align-self: stretch;
+}
+
+/* Горизонтальные разделители панелей занимают всю ширину. */
+.split-pane-handle {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* Вертикальная раскладка «начало / разделитель / конец».
+   Высота строго ограничена контейнером, иначе длинная таблица
+   растягивает панель вместо прокрутки внутри неё. */
+.split-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.split-pane-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.split-pane-side.is-fixed {
+  flex: none;
+}
+
+.split-pane-side.is-flex {
+  flex: 1;
+  min-height: 0;
+}
+
+.split-pane-side > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Раскладка рабочей области под общий разделитель. */
+.h-split {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.h-split-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  overflow: hidden;
+}
+
+.h-split-side > * {
+  flex: 1;
+  min-height: 0;
+}
+
 
 
 /* Ввод и результат — отдельная нижняя панель редактора */
@@ -2800,6 +2904,8 @@ input[type='range']::-moz-range-thumb {
 }
 
 .table-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-x: auto;
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -2816,35 +2922,15 @@ input[type='range']::-moz-range-thumb {
 .data-table thead th {
   position: relative;
   overflow: visible;
+  z-index: auto;
 }
 
-.col-resizer {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 8;
-  display: block;
-  width: 8px;
-  cursor: col-resize;
-  background: transparent;
+.data-table thead th .th-label {
+  pointer-events: none;
 }
 
-.col-resizer::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  right: 4px;
-  bottom: 5px;
-  width: 1px;
-  background: var(--line);
-  transition: background-color 110ms ease-out;
-}
 
-.col-resizer:hover::after,
-.col-resizer.is-dragging::after {
-  background: var(--ink);
-}
+
 
 .data-table tbody td.nowrap,
 .data-table thead th.nowrap {
@@ -2946,4 +3032,28 @@ input[type='range']::-moz-range-thumb {
   .editor-caret-readout {
     display: none;
   }
+}
+
+/* ---------- Выравнивание крайних столбцов ---------- */
+
+/* «№» стоит у левого края таблицы, а последний столбец — у правого,
+   чтобы таблица читалась как единая рамка, а не как рваная строка. */
+
+.data-table thead th:first-child .th-label,
+.data-table tbody td:first-child {
+  padding-left: 12px;
+}
+
+.data-table thead th.col-right .th-label,
+.data-table tbody td.col-right {
+  padding-right: 16px;
+}
+
+.data-table tbody td.col-right {
+  text-align: right;
+}
+
+/* Числовые ячейки держат цифры в одной колонке. */
+.data-table tbody td.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

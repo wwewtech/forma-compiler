@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Keyboard, Settings2 } from 'lucide-react';
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
+import { HorizontalSplit } from '@/components/ui/horizontal-split';
 import { Dialog } from '@/components/ui/dialog';
 import { AppHeader } from '@/components/AppHeader';
 import { WindowResizeEdges } from '@/components/WindowResizeEdges';
@@ -212,11 +208,14 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
         <div className="workspace-shell">
           <main className="workspace-main">
             {isDesktop ? (
-              <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
-                <ResizablePanel defaultSize="46%" minSize="30%" maxSize="68%">{editorElement}</ResizablePanel>
-                <ResizableHandle withHandle className="workspace-resize-handle" />
-                <ResizablePanel defaultSize="54%" minSize="32%">{inspectorElement}</ResizablePanel>
-              </ResizablePanelGroup>
+              <HorizontalSplit
+                start={editorElement}
+                end={inspectorElement}
+                initialPercent={45}
+                minPercent={28}
+                maxPercent={68}
+                label="Изменить ширину редактора"
+              />
             ) : (
               <div className="mobile-workspace">
                 {editorElement}

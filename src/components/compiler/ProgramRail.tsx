@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -7,6 +7,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui/sheet';
+import { ResizeHandle } from '@/components/ui/resize-handle';
 import { FormaMark } from '@/components/FormaMark';
 import { PROGRAM_PRESETS, ProgramPreset } from '../../compiler/presets';
 
@@ -19,7 +20,7 @@ interface ProgramRailProps {
 }
 
 const MIN_WIDTH = 190;
-const MAX_WIDTH = 420;
+const MAX_WIDTH = 460;
 const DEFAULT_WIDTH = 236;
 
 function presetLabel(preset: ProgramPreset): string {
@@ -37,9 +38,6 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [width, setWidth] = useState(DEFAULT_WIDTH);
-  const [dragging, setDragging] = useState(false);
-  const startX = useRef(0);
-  const startWidth = useRef(DEFAULT_WIDTH);
 
   const { valid, errors } = React.useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('ru');
@@ -55,31 +53,6 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
     onSelectPreset(id);
     onMobileOpenChange(false);
   };
-
-  const beginResize = useCallback((event: React.PointerEvent) => {
-    event.preventDefault();
-    startX.current = event.clientX;
-    startWidth.current = width;
-    setDragging(true);
-
-    const onMove = (moveEvent: PointerEvent) => {
-      const next = startWidth.current + (moveEvent.clientX - startX.current);
-      setWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, next)));
-    };
-    const onUp = () => {
-      setDragging(false);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    };
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-  }, [width]);
-
-  const resetWidth = () => setWidth(DEFAULT_WIDTH);
 
   const renderItem = (preset: ProgramPreset) => (
     <li key={preset.id}>
@@ -145,26 +118,18 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
   return (
     <>
       {desktopOpen && (
-        <aside className="desktop-rail" style={{ width, flexBasis: width }} aria-label="Библиотека программ">
+        <aside className="desktop-rail" style={{ width }} aria-label="Библиотека программ">
           {railBody}
-          <div
-            className={`rail-resizer ${dragging ? 'is-dragging' : ''}`}
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Изменить ширину библиотеки"
-            tabIndex={0}
-            onPointerDown={beginResize}
-            onDoubleClick={resetWidth}
-            onKeyDown={(event) => {
-              if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                setWidth((value) => Math.max(MIN_WIDTH, value - (event.shiftKey ? 40 : 12)));
-              }
-              if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                setWidth((value) => Math.min(MAX_WIDTH, value + (event.shiftKey ? 40 : 12)));
-              }
-            }}
+          <ResizeHandle
+            orientation="vertical"
+            label="Изменить ширину библиотеки"
+            size={width}
+            min={MIN_WIDTH}
+            max={MAX_WIDTH}
+            direction="grow-positive"
+            onChange={setWidth}
+            onReset={() => setWidth(DEFAULT_WIDTH)}
+            className="rail-resizer"
           />
         </aside>
       )}
