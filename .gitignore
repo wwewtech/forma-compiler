@@ -16,6 +16,9 @@ test-results/
 playwright-report/
 shots/desktop-*.png
 
+# Локальные сборки: готовые файлы публикуются в релизах
+release/
+
 # Редакторы и ОС
 .vscode/*
 !.vscode/extensions.json
