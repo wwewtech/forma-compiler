@@ -1,7 +1,7 @@
 name: Предложение
 description: Идея, как сделать приложение лучше
 title: "[Идея]: "
-labels: ["enhancement"]
+labels: ["улучшение"]
 assignees: []
 body:
   - type: markdown
