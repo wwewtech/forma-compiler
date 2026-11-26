@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Binary } from 'lucide-react';
+import { Binary } from 'lucide-react';
+import { DataTable, Column } from '@/components/ui/data-table';
 import { PolizItem, PolizResult } from '../../compiler';
 
 interface PolizViewProps {
   poliz: PolizResult | null;
 }
+
+const WIDTHS = { index: 60, code: 90, display: 120, meta: 280 };
 
 function itemTone(kind: PolizItem['kind']): string {
   switch (kind) {
@@ -24,6 +27,7 @@ function itemTone(kind: PolizItem['kind']): string {
 
 export const PolizView: React.FC<PolizViewProps> = ({ poliz }) => {
   const [selected, setSelected] = useState<number | null>(null);
+  const [widths, setWidths] = useState<Record<string, number>>(WIDTHS);
 
   const jumpTarget = useMemo(() => {
     if (!poliz || selected === null) return null;
@@ -40,6 +44,13 @@ export const PolizView: React.FC<PolizViewProps> = ({ poliz }) => {
       </div>
     );
   }
+
+  const columns: Array<Column<PolizItem>> = [
+    { key: 'index', label: 'Поз.', width: WIDTHS.index, minWidth: 52, className: 'mono muted tabular-nums', cell: (item) => item.index },
+    { key: 'code', label: 'Код', width: WIDTHS.code, minWidth: 70, className: 'mono muted small tabular-nums', cell: (item) => `(${item.table},${item.code})` },
+    { key: 'display', label: 'Элемент', width: WIDTHS.display, minWidth: 90, className: 'mono', cell: (item) => <span className={itemTone(item.kind)}>{item.display}</span> },
+    { key: 'meta', label: 'Назначение', width: WIDTHS.meta, minWidth: 140, className: 'small muted', cell: (item) => item.meta ?? '—' },
+  ];
 
   return (
     <div className="stage-content">
@@ -59,7 +70,7 @@ export const PolizView: React.FC<PolizViewProps> = ({ poliz }) => {
               title={`#${item.index} · (${item.table}, ${item.code})${item.meta ? ` — ${item.meta}` : ''}`}
               aria-pressed={selected === item.index}
               className={`tape-cell ${selected === item.index ? 'is-selected' : ''} ${jumpTarget === item.index ? 'is-target' : ''}`}
-              onClick={() => setSelected((previous) => previous === item.index ? null : item.index)}
+              onClick={() => setSelected((previous) => (previous === item.index ? null : item.index))}
             >
               <span className="tape-cell-index">{item.index}</span>
               <span className={`tape-cell-value ${itemTone(item.kind)}`}>{item.display}</span>
@@ -68,34 +79,15 @@ export const PolizView: React.FC<PolizViewProps> = ({ poliz }) => {
         </div>
       </div>
 
-      <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th className="col-narrow">Поз.</th>
-              <th className="col-narrow">Код (t, k)</th>
-              <th>Элемент</th>
-              <th>Назначение</th>
-            </tr>
-          </thead>
-          <tbody>
-            {poliz.items.map((item) => (
-              <tr
-                key={item.index}
-                tabIndex={0}
-                aria-selected={selected === item.index}
-                onClick={() => setSelected((previous) => previous === item.index ? null : item.index)}
-                className={`is-clickable ${selected === item.index ? 'is-selected' : ''} ${jumpTarget === item.index ? 'is-target' : ''}`}
-              >
-                <td className="mono muted tabular-nums">{item.index}</td>
-                <td className="mono muted small tabular-nums">({item.table}, {item.code})</td>
-                <td className={`mono ${itemTone(item.kind)}`}>{item.display}</td>
-                <td className="small muted wrap-anywhere">{item.meta ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={columns}
+        rows={poliz.items}
+        rowKey={(item) => item.index}
+        onRowClick={(item) => setSelected((previous) => (previous === item.index ? null : item.index))}
+        rowClassName={(item) => `${selected === item.index ? 'is-selected' : ''} ${jumpTarget === item.index ? 'is-target' : ''}`}
+        widths={widths}
+        onWidthsChange={(key, width) => setWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+      />
     </div>
   );
 };

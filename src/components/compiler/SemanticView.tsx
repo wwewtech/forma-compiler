@@ -1,15 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { Braces, Search } from 'lucide-react';
-import { SemanticResult, TOP_TABLE } from '../../compiler';
+import { Search } from 'lucide-react';
+import { DataTable, Column } from '@/components/ui/data-table';
+import { IdentifierEntry, SemanticResult, SemanticStackStep, TOP_TABLE } from '../../compiler';
 
 interface SemanticViewProps {
   semantic: SemanticResult;
   onSelectLine?: (line: number) => void;
 }
 
+const SYMBOL_WIDTHS = { index: 52, name: 116, declared: 84, type: 84, redeclared: 180, address: 96 };
+const STACK_WIDTHS = { step: 52, action: 240, stack: 260, result: 110 };
+const TOP_WIDTHS = { id: 52, operator: 100, left: 110, right: 110, result: 110 };
+
 export const SemanticView: React.FC<SemanticViewProps> = ({ semantic, onSelectLine }) => {
   const [subTab, setSubTab] = useState<'symbols' | 'stack' | 'top'>('symbols');
   const [query, setQuery] = useState('');
+  const [symbolWidths, setSymbolWidths] = useState<Record<string, number>>(SYMBOL_WIDTHS);
+  const [stackWidths, setStackWidths] = useState<Record<string, number>>(STACK_WIDTHS);
+  const [topWidths, setTopWidths] = useState<Record<string, number>>(TOP_WIDTHS);
 
   const filteredTop = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -21,6 +29,55 @@ export const SemanticView: React.FC<SemanticViewProps> = ({ semantic, onSelectLi
       row.rightType.toLowerCase().includes(normalized) ||
       row.resultType.toLowerCase().includes(normalized));
   }, [query]);
+
+  const symbolColumns: Array<Column<IdentifierEntry>> = [
+    { key: 'index', label: '№', width: SYMBOL_WIDTHS.index, minWidth: 44, className: 'mono muted tabular-nums', cell: (s) => s.index },
+    { key: 'name', label: 'Идентификатор', width: SYMBOL_WIDTHS.name, minWidth: 80, className: 'mono strong', cell: (s) => s.name },
+    {
+      key: 'declared', label: 'Описан', width: SYMBOL_WIDTHS.declared, minWidth: 68, className: 'mono small',
+      cell: (s) => <span className={s.declared ? 'tone-success' : 'tone-error'}>{s.declared ? 'да' : 'нет'}</span>,
+    },
+    { key: 'type', label: 'Тип', width: SYMBOL_WIDTHS.type, minWidth: 64, className: 'mono small tone-type', cell: (s) => s.dataType ?? '—' },
+    {
+      key: 'redeclared', label: 'Повтор', width: SYMBOL_WIDTHS.redeclared, minWidth: 100, className: 'small',
+      cell: (s) => s.redeclared
+        ? <span className="tone-error">{s.declarationCount}× · {s.redeclaredTypes.join(', ')}</span>
+        : <span className="muted">нет</span>,
+    },
+    {
+      key: 'address', label: 'Адрес', width: SYMBOL_WIDTHS.address, minWidth: 80, align: 'right', className: 'mono muted tabular-nums',
+      cell: (s) => (s.address !== null ? `(5,${s.address})` : '—'),
+    },
+  ];
+
+  const stackRows = useMemo(() => {
+    const decl = (semantic.declStackTrace ?? []).map((step) => ({ ...step, kind: 'decl' as const }));
+    const types = semantic.stackTrace.map((step) => ({ ...step, kind: 'type' as const }));
+    return [...decl, ...types];
+  }, [semantic]);
+
+  const stackColumns: Array<Column<SemanticStackStep & { kind: 'decl' | 'type' }>> = [
+    { key: 'step', label: '№', width: STACK_WIDTHS.step, minWidth: 44, className: 'mono muted tabular-nums', cell: (s) => s.step },
+    { key: 'action', label: 'Операция', width: STACK_WIDTHS.action, minWidth: 120, className: 'small strong', cell: (s) => s.action },
+    {
+      key: 'stack', label: 'Стек', width: STACK_WIDTHS.stack, minWidth: 120, className: 'mono muted small',
+      cell: (s) => `[${s.stackBefore.join(',')}] → [${s.stackAfter.join(',')}]`,
+    },
+    {
+      key: 'result', label: 'Результат', width: STACK_WIDTHS.result, minWidth: 90, align: 'right', className: 'mono',
+      cell: (s) => (
+        <span className={s.resultType.includes('ОШИБКА') ? 'tone-error' : 'tone-type'}>{s.resultType}</span>
+      ),
+    },
+  ];
+
+  const topColumns: Array<Column<{ id: number; operator: string; leftType: string; rightType: string; resultType: string }>> = [
+    { key: 'id', label: '№', width: TOP_WIDTHS.id, minWidth: 44, className: 'mono muted tabular-nums', cell: (r) => r.id },
+    { key: 'operator', label: 'Операция', width: TOP_WIDTHS.operator, minWidth: 70, className: 'mono strong', cell: (r) => r.operator },
+    { key: 'left', label: 'Левый', width: TOP_WIDTHS.left, minWidth: 80, className: 'mono small tone-type', cell: (r) => r.leftType },
+    { key: 'right', label: 'Правый', width: TOP_WIDTHS.right, minWidth: 80, className: 'mono small tone-type', cell: (r) => r.rightType },
+    { key: 'result', label: 'Результат', width: TOP_WIDTHS.result, minWidth: 90, align: 'right', className: 'mono tone-number', cell: (r) => r.resultType },
+  ];
 
   return (
     <div className="stage-content">
@@ -34,112 +91,54 @@ export const SemanticView: React.FC<SemanticViewProps> = ({ semantic, onSelectLi
         {subTab === 'top' && (
           <div className="mini-search">
             <Search size={13} aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Операция или тип" aria-label="Поиск в таблице TOP" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти" aria-label="Поиск в таблице TOP" />
           </div>
         )}
       </div>
 
       {subTab === 'symbols' && (
-        semantic.symbols.length > 0 ? (
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th className="col-narrow">№</th>
-                  <th>Идентификатор</th>
-                  <th className="col-narrow">Описан</th>
-                  <th className="col-narrow">Тип</th>
-                  <th>Повтор / смена типа</th>
-                  <th className="col-narrow col-right">Адрес</th>
-                </tr>
-              </thead>
-              <tbody>
-                {semantic.symbols.map((symbol) => (
-                  <tr key={symbol.index} tabIndex={0} className="is-clickable" onClick={() => onSelectLine?.(symbol.firstLine)}>
-                    <td className="mono muted tabular-nums">{symbol.index}</td>
-                    <td className="mono strong">{symbol.name}</td>
-                    <td className={`mono small ${symbol.declared ? 'tone-success' : 'tone-error'}`}>{symbol.declared ? 'да' : 'нет'}</td>
-                    <td className="mono small tone-type">{symbol.dataType ?? '—'}</td>
-                    <td className={`small wrap-anywhere ${symbol.redeclared ? 'tone-error' : 'muted'}`}>
-                      {symbol.redeclared ? `${symbol.declarationCount}× · ${symbol.redeclaredTypes.join(', ')}` : 'нет'}
-                    </td>
-                    <td className="mono muted col-right tabular-nums">{symbol.address !== null ? `(5, ${symbol.address})` : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="stage-empty">
-            <Braces size={22} />
-            <strong>Таблица идентификаторов пуста</strong>
-            <p>Семантический анализ не построил ни одного символа.</p>
-          </div>
-        )
+        <DataTable
+          columns={symbolColumns}
+          rows={semantic.symbols}
+          rowKey={(s) => s.index}
+          onRowClick={(s) => onSelectLine?.(s.firstLine)}
+          widths={symbolWidths}
+          onWidthsChange={(key, width) => setSymbolWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+          empty={(
+            <div className="stage-empty">
+              <strong>Таблица идентификаторов пуста</strong>
+              <p>Семантический анализ не построил ни одного символа.</p>
+            </div>
+          )}
+        />
       )}
 
       {subTab === 'stack' && (
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="col-narrow">№</th>
-                <th>Операция</th>
-                <th>Состояние стека</th>
-                <th className="col-right">Результат</th>
-              </tr>
-            </thead>
-            <tbody>
-              {semantic.declStackTrace?.map((step) => (
-                <tr key={`decl-${step.step}`} tabIndex={0} className="is-clickable" onClick={() => step.line > 0 && onSelectLine?.(step.line)}>
-                  <td className="mono muted tabular-nums">{step.step}</td>
-                  <td className="small strong">{step.action}</td>
-                  <td className="mono muted small wrap-anywhere">[{step.stackAfter.join(', ')}]</td>
-                  <td className="mono col-right tone-type">{step.resultType}</td>
-                </tr>
-              ))}
-              {semantic.stackTrace.map((step) => (
-                <tr key={`type-${step.step}`} tabIndex={0} className="is-clickable" onClick={() => step.line > 0 && onSelectLine?.(step.line)}>
-                  <td className="mono muted tabular-nums">{step.step}</td>
-                  <td className="small strong">{step.action}</td>
-                  <td className="mono muted small wrap-anywhere">[{step.stackBefore.join(', ')}] → <span className="strong">[{step.stackAfter.join(', ')}]</span></td>
-                  <td className={`mono col-right ${step.resultType.includes('ОШИБКА') ? 'tone-error' : 'tone-type'}`}>{step.resultType}</td>
-                </tr>
-              ))}
-              {(semantic.declStackTrace?.length ?? 0) === 0 && semantic.stackTrace.length === 0 && (
-                <tr><td colSpan={4} className="table-none">Трассировка стека отсутствует</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={stackColumns}
+          rows={stackRows}
+          rowKey={(s) => `${s.kind}-${s.step}`}
+          onRowClick={(s) => s.line > 0 && onSelectLine?.(s.line)}
+          widths={stackWidths}
+          onWidthsChange={(key, width) => setStackWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+          empty={(
+            <div className="stage-empty">
+              <strong>Трассировка пуста</strong>
+              <p>Стек типов не заполнялся.</p>
+            </div>
+          )}
+        />
       )}
 
       {subTab === 'top' && (
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="col-narrow">№</th>
-                <th>Операция</th>
-                <th>Левый операнд</th>
-                <th>Правый операнд</th>
-                <th className="col-right">Результат</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredTop.map((row) => (
-                <tr key={row.id}>
-                  <td className="mono muted tabular-nums">{row.id}</td>
-                  <td className="mono strong">{row.operator}</td>
-                  <td className="mono small tone-type">{row.leftType}</td>
-                  <td className="mono small tone-type">{row.rightType}</td>
-                  <td className="mono col-right tone-number">{row.resultType}</td>
-                </tr>
-              ))}
-              {filteredTop.length === 0 && <tr><td colSpan={5} className="table-none">Совпадений нет</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={topColumns}
+          rows={filteredTop}
+          rowKey={(r) => r.id}
+          widths={topWidths}
+          onWidthsChange={(key, width) => setTopWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+          empty={<div className="stage-empty"><strong>Совпадений нет</strong></div>}
+        />
       )}
     </div>
   );

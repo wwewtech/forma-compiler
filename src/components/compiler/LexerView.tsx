@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { GripHorizontal, Search } from 'lucide-react';
-import { SplitPane } from '@/components/ui/split-pane';
-import { Column, DataTable } from '@/components/ui/data-table';
+import { Search } from 'lucide-react';
+import { DataTable, Column } from '@/components/ui/data-table';
 import {
   formatDelimiterDisplay,
   LexerResult,
@@ -24,18 +23,14 @@ const TABLE_TONE: Record<string, string> = {
   TI: 'tone-type',
 };
 
-const COLUMNS = [
-  { key: 'index', label: '№', width: 52, minWidth: 44 },
-  { key: 'lexeme', label: 'Лексема', width: 116, minWidth: 68 },
-  { key: 'pair', label: 'Пара', width: 88, minWidth: 66 },
-  { key: 'table', label: 'Таблица', width: 84, minWidth: 60 },
-  { key: 'state', label: 'Состояние', width: 250, minWidth: 120 },
-  { key: 'line', label: 'Строка', width: 72, minWidth: 56 },
-] as const;
-
-const DEFAULT_WIDTHS: Record<string, number> = Object.fromEntries(
-  COLUMNS.map((column) => [column.key, column.width]),
-);
+const DEFAULT_WIDTHS: Record<string, number> = {
+  index: 52,
+  lexeme: 112,
+  pair: 86,
+  table: 80,
+  state: 240,
+  line: 68,
+};
 
 export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => {
   const [subTab, setSubTab] = useState<'stream' | 'tables'>('stream');
@@ -46,24 +41,15 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
   const setWidth = (key: string, width: number) =>
     setWidths((current) => ({ ...current, [key]: Math.round(width) }));
 
-  const pairStream = useMemo(
-    () => lexer.tokens.map((token) => `(${token.table},${token.index})`).join(' '),
-    [lexer.tokens],
-  );
-
   const filteredSteps = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return lexer.steps.filter((step) => {
       if (tableFilter !== 'ALL' && step.tableCode !== tableFilter) return false;
       if (!normalized) return true;
-      const pair = `(${step.table}, ${step.index})`;
-      const pairCompact = `(${step.table},${step.index})`;
       return (
         step.lexeme.toLowerCase().includes(normalized) ||
         step.tableCode.toLowerCase().includes(normalized) ||
-        step.statePath.toLowerCase().includes(normalized) ||
-        pair.includes(normalized) ||
-        pairCompact.includes(normalized)
+        step.statePath.toLowerCase().includes(normalized)
       );
     });
   }, [lexer.steps, tableFilter, query]);
@@ -82,71 +68,43 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
       label: 'Лексема',
       width: DEFAULT_WIDTHS.lexeme,
       minWidth: 72,
-      className: 'mono strong nowrap',
+      className: 'mono strong',
       cell: (step) => step.lexeme,
     },
     {
       key: 'pair',
       label: 'Пара',
       width: DEFAULT_WIDTHS.pair,
-      minWidth: 68,
-      className: 'mono muted tabular-nums nowrap',
-      cell: (step) => `(${step.table}, ${step.index})`,
+      minWidth: 66,
+      className: 'mono muted tabular-nums',
+      cell: (step) => `(${step.table},${step.index})`,
     },
     {
       key: 'table',
       label: 'Таблица',
       width: DEFAULT_WIDTHS.table,
-      minWidth: 64,
-      className: 'mono nowrap',
+      minWidth: 60,
+      className: 'mono',
       cell: (step) => <span className={TABLE_TONE[step.tableCode] ?? ''}>{step.tableCode}</span>,
     },
     {
       key: 'state',
       label: 'Состояние',
       width: DEFAULT_WIDTHS.state,
-      minWidth: 150,
-      className: 'mono muted small nowrap',
+      minWidth: 120,
+      className: 'mono muted small',
       cell: (step) => step.statePath,
     },
     {
       key: 'line',
       label: 'Строка',
       width: DEFAULT_WIDTHS.line,
-      minWidth: 60,
+      minWidth: 56,
       align: 'right',
       className: 'mono muted tabular-nums',
       cell: (step) => step.line,
     },
   ];
-
-  const pairTape = (
-    <div className="pair-tape is-panel">
-      <div className="pair-tape-head">
-        <span>Пары (n, k)</span>
-        <span>{lexer.tokens.length} пар</span>
-      </div>
-      <div className="pair-tape-body">{pairStream || 'Пусто'}</div>
-    </div>
-  );
-
-  const tokenTable = (
-    <DataTable
-      columns={columns}
-      rows={filteredSteps}
-      rowKey={(step) => step.tokenIndex}
-      onRowClick={(step) => onSelectLine?.(step.line)}
-      widths={widths}
-      onWidthsChange={setWidth}
-      empty={(
-        <div className="stage-empty">
-          <Search size={20} />
-          <strong>Ничего не найдено</strong>
-          <p>Измените фильтр или запрос.</p>
-        </div>
-      )}
-    />
-  );
 
   return (
     <div className="stage-content">
@@ -182,14 +140,20 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
       </div>
 
       {subTab === 'stream' ? (
-        <SplitPane
-          start={pairTape}
-          end={tokenTable}
-          anchor="start"
-          initialSize={104}
-          minSize={52}
-          maxSize={300}
-          label="Изменить высоту блока пар"
+        <DataTable
+          columns={columns}
+          rows={filteredSteps}
+          rowKey={(step) => step.tokenIndex}
+          onRowClick={(step) => onSelectLine?.(step.line)}
+          widths={widths}
+          onWidthsChange={setWidth}
+          empty={(
+            <div className="stage-empty">
+              <Search size={20} />
+              <strong>Ничего не найдено</strong>
+              <p>Измените фильтр или запрос.</p>
+            </div>
+          )}
         />
       ) : (
         <div className="table-grid">
@@ -198,7 +162,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
-                  <tr><th className="col-narrow">k</th><th>Лексема</th><th>Тип</th><th className="col-right">Значение</th></tr>
+                  <tr><th>k</th><th>Лексема</th><th>Тип</th><th className="col-right">Значение</th></tr>
                 </thead>
                 <tbody>
                   {lexer.tn.map((entry) => (
@@ -220,7 +184,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
             <div className="table-scroll">
               <table className="data-table">
                 <thead>
-                  <tr><th className="col-narrow">k</th><th>Имя</th><th className="col-right">Строка</th></tr>
+                  <tr><th>k</th><th>Имя</th><th className="col-right">Строка</th></tr>
                 </thead>
                 <tbody>
                   {lexer.ti.map((entry) => (

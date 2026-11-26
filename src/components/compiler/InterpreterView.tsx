@@ -10,6 +10,7 @@ import {
   Play,
   Pause,
 } from 'lucide-react';
+import { DataTable, Column } from '@/components/ui/data-table';
 import { InterpreterResult } from '../../compiler';
 
 interface InterpreterViewProps {
@@ -17,11 +18,13 @@ interface InterpreterViewProps {
 }
 
 const PLAY_INTERVAL_MS = 700;
+const TRACE_WIDTHS = { step: 56, pc: 56, lexeme: 110, action: 260, stack: 260 };
 
 export const InterpreterView: React.FC<InterpreterViewProps> = ({ interpreter }) => {
   const traceLength = interpreter?.trace.length ?? 0;
   const [stepIdx, setStepIdx] = useState(Math.max(0, traceLength - 1));
   const [playing, setPlaying] = useState(false);
+  const [widths, setWidths] = useState<Record<string, number>>(TRACE_WIDTHS);
   const activeRowRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -46,6 +49,14 @@ export const InterpreterView: React.FC<InterpreterViewProps> = ({ interpreter })
   }, [safeIdx]);
 
   const variables = useMemo(() => interpreter?.finalVariables ?? [], [interpreter]);
+
+  const traceColumns: Array<Column<NonNullable<typeof interpreter>['trace'][number]>> = [
+    { key: 'step', label: 'Шаг', width: TRACE_WIDTHS.step, minWidth: 48, className: 'mono tabular-nums', cell: (row) => row.step },
+    { key: 'pc', label: 'PC', width: TRACE_WIDTHS.pc, minWidth: 48, className: 'mono muted tabular-nums', cell: (row) => row.polizIndex },
+    { key: 'lexeme', label: 'Элемент', width: TRACE_WIDTHS.lexeme, minWidth: 80, className: 'mono strong', cell: (row) => row.polizLexeme },
+    { key: 'action', label: 'Действие', width: TRACE_WIDTHS.action, minWidth: 140, className: 'small muted', cell: (row) => row.operation },
+    { key: 'stack', label: 'Стек после', width: TRACE_WIDTHS.stack, minWidth: 140, className: 'mono small', cell: (row) => `[${row.stackAfter.join(',')}]` },
+  ];
 
   if (!interpreter) {
     return (
@@ -162,39 +173,21 @@ export const InterpreterView: React.FC<InterpreterViewProps> = ({ interpreter })
         </section>
       </div>
 
-      <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th className="col-narrow">Шаг</th>
-              <th className="col-narrow">PC</th>
-              <th className="col-narrow">Элемент</th>
-              <th>Действие</th>
-              <th>Стек после</th>
-            </tr>
-          </thead>
-          <tbody>
-            {interpreter.trace.map((row, index) => (
-              <tr
-                key={row.step}
-                aria-selected={index === safeIdx}
-                onClick={() => { setPlaying(false); setStepIdx(index); }}
-                className={`is-clickable ${index === safeIdx ? 'is-current' : ''}`}
-              >
-                <td className="mono tabular-nums">
-                  {index === safeIdx
-                    ? <button type="button" ref={activeRowRef} className="trace-anchor">{row.step}</button>
-                    : row.step}
-                </td>
-                <td className="mono muted tabular-nums">{row.polizIndex}</td>
-                <td className="mono strong">{row.polizLexeme}</td>
-                <td className="small muted wrap-anywhere">{row.operation}</td>
-                <td className="mono small wrap-anywhere">[{row.stackAfter.join(', ')}]</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={traceColumns}
+        rows={interpreter.trace}
+        rowKey={(row) => row.step}
+        rowClassName={(row) => {
+          const index = interpreter.trace.indexOf(row);
+          return index === safeIdx ? 'is-current' : '';
+        }}
+        onRowClick={(row) => {
+          setPlaying(false);
+          setStepIdx(interpreter.trace.indexOf(row));
+        }}
+        widths={widths}
+        onWidthsChange={(key, width) => setWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+      />
     </div>
   );
 };

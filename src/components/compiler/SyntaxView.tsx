@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, ListTree } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ChevronDown, ChevronRight, ListTree, Minus, Plus } from 'lucide-react';
+import { DataTable, Column } from '@/components/ui/data-table';
 import { ParserResult, ParseTreeNode } from '../../compiler';
 
 interface SyntaxViewProps {
@@ -7,44 +8,74 @@ interface SyntaxViewProps {
   onSelectLine?: (line: number) => void;
 }
 
-const TreeNode: React.FC<{
+const DERIVATION_WIDTHS = { step: 52, rule: 200, form: 320, line: 72 };
+const TI_WIDTHS = { index: 52, name: 120, declared: 80, type: 80, redeclared: 160, line: 72 };
+
+/**
+ * One row of the parse tree, drawn as an indented tree with connector lines
+ * so the structure reads as a tree rather than a flat list.
+ */
+const TreeRow: React.FC<{
   node: ParseTreeNode;
   depth: number;
+  isLast: boolean;
+  parentLines: boolean[];
   expandAll: boolean | null;
   onSelectLine?: (line: number) => void;
-}> = ({ node, depth, expandAll, onSelectLine }) => {
-  const [localOpen, setLocalOpen] = useState(depth < 4);
+}> = ({ node, depth, isLast, parentLines, expandAll, onSelectLine }) => {
+  const [localOpen, setLocalOpen] = useState(depth < 5);
   const open = expandAll !== null ? expandAll : localOpen;
   const hasChildren = node.children.length > 0;
 
-  if (node.isTerminal) {
-    return (
-      <div className="tree-terminal">
-        <span className="tree-leaf-dot" aria-hidden="true" />
-        <button type="button" className="tree-token" onClick={() => node.line && onSelectLine?.(node.line)}>
+  return (
+    <div className="tree-row">
+      <div className="tree-row-main">
+        {/* Вертикальные линии от предков */}
+        {parentLines.map((continues, index) => (
+          <span key={index} className={`tree-line ${continues ? 'is-continued' : ''}`} aria-hidden="true" />
+        ))}
+        {depth > 0 && (
+          <span className={`tree-branch ${isLast ? 'is-last' : ''}`} aria-hidden="true" />
+        )}
+
+        {hasChildren ? (
+          <button
+            type="button"
+            className="tree-toggle"
+            aria-expanded={open}
+            aria-label={open ? 'Свернуть узел' : 'Развернуть узел'}
+            onClick={() => setLocalOpen(!open)}
+          >
+            {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+          </button>
+        ) : (
+          <span className="tree-dot" aria-hidden="true" />
+        )}
+
+        <button
+          type="button"
+          className={`tree-name ${node.isTerminal ? 'is-terminal' : 'is-nonterminal'}`}
+          onClick={() => node.line && onSelectLine?.(node.line)}
+          title={node.isTerminal ? `Терминал, строка ${node.line ?? '—'}` : `Правило грамматики`}
+        >
           {node.label}
-          {node.line !== undefined && <span>{node.line}</span>}
+          {node.isTerminal && node.line !== undefined && <span className="tree-line-number">{node.line}</span>}
+          {!open && hasChildren && <span className="tree-collapsed">{node.children.length}</span>}
         </button>
       </div>
-    );
-  }
 
-  return (
-    <div className="tree-node">
-      <button
-        type="button"
-        className={`tree-label ${hasChildren ? '' : 'is-empty'}`}
-        aria-expanded={hasChildren ? open : undefined}
-        onClick={() => setLocalOpen(!open)}
-      >
-        {hasChildren ? (open ? <ChevronDown size={13} /> : <ChevronRight size={13} />) : <span className="tree-spacer" />}
-        <span>{node.label}</span>
-        {!open && hasChildren && <span className="tree-count">{node.children.length}</span>}
-      </button>
       {hasChildren && open && (
-        <div className="tree-children">
-          {node.children.map((child) => (
-            <TreeNode key={child.id} node={child} depth={depth + 1} expandAll={expandAll} onSelectLine={onSelectLine} />
+        <div className="tree-row-children">
+          {node.children.map((child, index) => (
+            <TreeRow
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              isLast={index === node.children.length - 1}
+              parentLines={[...parentLines, !isLast]}
+              expandAll={expandAll}
+              onSelectLine={onSelectLine}
+            />
           ))}
         </div>
       )}
@@ -55,6 +86,30 @@ const TreeNode: React.FC<{
 export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) => {
   const [subTab, setSubTab] = useState<'tree' | 'derivation' | 'ti'>('tree');
   const [expandAll, setExpandAll] = useState<boolean | null>(null);
+  const [derivationWidths, setDerivationWidths] = useState<Record<string, number>>(DERIVATION_WIDTHS);
+  const [tiWidths, setTiWidths] = useState<Record<string, number>>(TI_WIDTHS);
+
+  const depth = useMemo(() => {
+    const measure = (node: ParseTreeNode): number =>
+      node.children.length === 0 ? 0 : 1 + Math.max(...node.children.map(measure));
+    return parser.parseTree ? measure(parser.parseTree) : 0;
+  }, [parser.parseTree]);
+
+  const derivationColumns: Array<Column<ParserResult['derivation'][number]>> = [
+    { key: 'step', label: '№', width: DERIVATION_WIDTHS.step, minWidth: 44, className: 'mono muted tabular-nums', cell: (row) => row.step },
+    { key: 'rule', label: 'Правило', width: DERIVATION_WIDTHS.rule, minWidth: 120, className: 'mono strong', cell: (row) => row.rule },
+    { key: 'form', label: 'Сентенциальная форма', width: DERIVATION_WIDTHS.form, minWidth: 160, className: 'mono muted small', cell: (row) => row.sententialForm },
+    { key: 'line', label: 'Строка', width: DERIVATION_WIDTHS.line, minWidth: 56, align: 'right', className: 'mono muted tabular-nums', cell: (row) => row.line },
+  ];
+
+  const tiColumns: Array<Column<ParserResult['tiAfterSyntax'][number]>> = [
+    { key: 'index', label: '№', width: TI_WIDTHS.index, minWidth: 44, className: 'mono muted tabular-nums', cell: (row) => row.index },
+    { key: 'name', label: 'Идентификатор', width: TI_WIDTHS.name, minWidth: 80, className: 'mono strong', cell: (row) => row.name },
+    { key: 'declared', label: 'Описан', width: TI_WIDTHS.declared, minWidth: 68, className: 'mono small', cell: (row) => <span className={row.declared ? 'tone-success' : 'tone-error'}>{row.declared ? 'да' : 'нет'}</span> },
+    { key: 'type', label: 'Тип', width: TI_WIDTHS.type, minWidth: 64, className: 'mono small tone-type', cell: (row) => row.dataType ?? '—' },
+    { key: 'redeclared', label: 'Повтор', width: TI_WIDTHS.redeclared, minWidth: 100, className: 'small', cell: (row) => (row.redeclared ? <span className="tone-error">{row.declarationCount}×</span> : <span className="muted">нет</span>) },
+    { key: 'line', label: 'Строка', width: TI_WIDTHS.line, minWidth: 56, align: 'right', className: 'mono muted tabular-nums', cell: (row) => row.firstLine },
+  ];
 
   return (
     <div className="stage-content">
@@ -67,8 +122,13 @@ export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) 
 
         {subTab === 'tree' && parser.parseTree && (
           <div className="toolbar-controls">
-            <button type="button" className={`text-button ${expandAll === true ? 'is-active' : ''}`} onClick={() => setExpandAll(true)}>Развернуть</button>
-            <button type="button" className={`text-button ${expandAll === false ? 'is-active' : ''}`} onClick={() => setExpandAll(false)}>Свернуть</button>
+            <span className="table-summary">глубина {depth}</span>
+            <button type="button" className="text-button" onClick={() => setExpandAll(true)} title="Развернуть все узлы">
+              <Plus size={12} /> Развернуть
+            </button>
+            <button type="button" className="text-button" onClick={() => setExpandAll(false)} title="Свернуть все узлы">
+              <Minus size={12} /> Свернуть
+            </button>
           </div>
         )}
       </div>
@@ -76,7 +136,14 @@ export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) 
       {subTab === 'tree' && (
         parser.parseTree ? (
           <div className="tree-scroll">
-            <TreeNode node={parser.parseTree} depth={0} expandAll={expandAll} onSelectLine={onSelectLine} />
+            <TreeRow
+              node={parser.parseTree}
+              depth={0}
+              isLast
+              parentLines={[]}
+              expandAll={expandAll}
+              onSelectLine={onSelectLine}
+            />
           </div>
         ) : (
           <div className="stage-empty">
@@ -88,59 +155,27 @@ export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) 
       )}
 
       {subTab === 'derivation' && (
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="col-narrow">№</th>
-                <th>Правило грамматики</th>
-                <th>Сентенциальная форма</th>
-                <th className="col-narrow col-right">Строка</th>
-              </tr>
-            </thead>
-            <tbody>
-              {parser.derivation.map((row) => (
-                <tr key={row.step} tabIndex={0} className="is-clickable" onClick={() => row.line > 0 && onSelectLine?.(row.line)}>
-                  <td className="mono muted tabular-nums">{row.step}</td>
-                  <td className="mono strong nowrap">{row.rule}</td>
-                  <td className="mono muted small wrap-anywhere">{row.sententialForm}</td>
-                  <td className="mono muted col-right tabular-nums">{row.line}</td>
-                </tr>
-              ))}
-              {parser.derivation.length === 0 && <tr><td colSpan={4} className="table-none">Цепочка вывода отсутствует</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={derivationColumns}
+          rows={parser.derivation}
+          rowKey={(row) => row.step}
+          onRowClick={(row) => row.line > 0 && onSelectLine?.(row.line)}
+          widths={derivationWidths}
+          onWidthsChange={(key, width) => setDerivationWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+          empty={<div className="stage-empty"><strong>Цепочка вывода отсутствует</strong></div>}
+        />
       )}
 
       {subTab === 'ti' && (
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th className="col-narrow">№</th>
-                <th>Идентификатор</th>
-                <th className="col-narrow">Описан</th>
-                <th className="col-narrow">Тип</th>
-                <th className="col-narrow">Повтор</th>
-                <th className="col-narrow col-right">Строка</th>
-              </tr>
-            </thead>
-            <tbody>
-              {parser.tiAfterSyntax.map((symbol) => (
-                <tr key={symbol.index} tabIndex={0} className="is-clickable" onClick={() => onSelectLine?.(symbol.firstLine)}>
-                  <td className="mono muted tabular-nums">{symbol.index}</td>
-                  <td className="mono strong">{symbol.name}</td>
-                  <td className={`mono small ${symbol.declared ? 'tone-success' : 'tone-error'}`}>{symbol.declared ? 'да' : 'нет'}</td>
-                  <td className="mono small tone-type">{symbol.dataType ?? '—'}</td>
-                  <td className={`small ${symbol.redeclared ? 'tone-error' : 'muted'}`}>{symbol.redeclared ? `да · ${symbol.declarationCount}×` : 'нет'}</td>
-                  <td className="mono muted col-right tabular-nums">{symbol.firstLine}</td>
-                </tr>
-              ))}
-              {parser.tiAfterSyntax.length === 0 && <tr><td colSpan={6} className="table-none">Таблица идентификаторов пуста</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={tiColumns}
+          rows={parser.tiAfterSyntax}
+          rowKey={(row) => row.index}
+          onRowClick={(row) => onSelectLine?.(row.firstLine)}
+          widths={tiWidths}
+          onWidthsChange={(key, width) => setTiWidths((w) => ({ ...w, [key]: Math.round(width) }))}
+          empty={<div className="stage-empty"><strong>Таблица идентификаторов пуста</strong></div>}
+        />
       )}
     </div>
   );

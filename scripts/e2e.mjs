@@ -94,7 +94,7 @@ await page.locator('.app-header').getByRole('button', { name: 'Меню' }).clic
 await page.waitForTimeout(300);
 const dialogVisible = await page.locator('dialog.app-dialog[open]').isVisible();
 check('Окно настроек открывается', dialogVisible);
-await page.locator('#editor-font-size').fill('18');
+await page.locator('.settings-dialog input[type="range"]').fill('18');
 await page.waitForTimeout(200);
 const fontSize = await page.locator('.code-editor').evaluate((el) => getComputedStyle(el).fontSize);
 check('Размер шрифта редактора применяется', fontSize === '18px', fontSize);
@@ -145,21 +145,19 @@ await mobile.close();
 
 check('Нет ошибок JavaScript в консоли', errors.length === 0, errors.slice(0, 3).join(' | '));
 
-// 15. Lexer zones resize independently, like an editor split.
+// 15. Инспектор и редактор разделяются перетаскиванием.
 await page.locator('[data-preset-id="valid-2-for-factorial-sum"]').click();
 await page.waitForTimeout(400);
-await page.locator('.stage-tab', { hasText: /Лексер/ }).click();
-await page.waitForTimeout(300);
-const handle = page.locator('.stage-view .split-pane-handle');
-const zoneBefore = await page.locator('.stage-view .split-pane-side.is-fixed').boundingBox();
-await handle.focus();
-for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
-await page.waitForTimeout(200);
-const zoneAfter = await page.locator('.stage-view .split-pane-side.is-fixed').boundingBox();
+const splitHandle = page.locator('.workspace-resize-handle');
+const editorBefore = (await page.locator('.editor-pane').boundingBox()).width;
+await splitHandle.focus();
+for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+await page.waitForTimeout(250);
+const editorAfter = (await page.locator('.editor-pane').boundingBox()).width;
 check(
-  'Высоту блока пар можно менять',
-  Boolean(zoneBefore && zoneAfter && zoneAfter.height > zoneBefore.height + 20),
-  `${Math.round(zoneBefore?.height ?? 0)}px → ${Math.round(zoneAfter?.height ?? 0)}px`,
+  'Ширину редактора можно менять',
+  editorAfter > editorBefore + 20,
+  `${Math.round(editorBefore)}px → ${Math.round(editorAfter)}px`,
 );
 
 await context.close();

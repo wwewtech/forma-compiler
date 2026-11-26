@@ -200,7 +200,7 @@ const table = await page.evaluate(() => {
     layout: getComputedStyle(el).tableLayout,
   };
 });
-check('Шесть столбцов данных', table.headerCount === 7, `${table.headerCount} (включая заполнитель)`);
+check('Шесть столбцов данных', table.headerCount === 6, `${table.headerCount}`);
 check('Таблица без горизонтального скролла', table.scrollWidth <= table.clientWidth + 1,
   `${table.scrollWidth} vs ${table.clientWidth}`);
 check('Заголовки совпадают с ячейками', table.cellLeft.length === table.headerCount,
@@ -492,20 +492,21 @@ await page.waitForTimeout(200);
 await page.getByRole('menuitem', { name: /Настройки редактора/ }).click();
 await page.waitForTimeout(400);
 check('Настройки открываются из меню', (await page.locator('dialog.app-dialog[open]').count()) === 1);
-await page.locator('#editor-font-size').fill('18');
+await page.locator('.settings-dialog input[type="range"]').fill('18');
 await page.waitForTimeout(250);
 const fontSize = await page.locator('.code-editor').evaluate((el) => getComputedStyle(el).fontSize);
 check('Размер шрифта меняется', fontSize === '18px', fontSize);
 await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
 
-// Горячие клавиши в справке.
+// Горячие клавиши открываются по F1 в том же окне настроек.
 await page.keyboard.press('F1');
-await page.waitForTimeout(400);
-const dialogs = await page.locator('dialog.app-dialog[open]').count();
-check('F1 открывает горячие клавиши', dialogs >= 1);
+await page.waitForTimeout(600);
+const f1Dialog = await page.locator('dialog.app-dialog[open]').count();
+const hasShortcuts = await page.locator('.shortcut-row').count();
+check('F1 открывает горячие клавиши', f1Dialog >= 1 && hasShortcuts >= 6, `${hasShortcuts} штук`);
 await page.keyboard.press('Escape');
-await page.waitForTimeout(300);
+await page.waitForTimeout(400);
 
 // Переключение тумблера в настройках.
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { X } from 'lucide-react';
 
 interface DialogProps {
@@ -11,6 +11,10 @@ interface DialogProps {
   className?: string;
 }
 
+/**
+ * Centered modal dialog. Sized for comfortable reading rather than squeezed into
+ * a corner, and scrolls internally when the content is taller than the window.
+ */
 export const Dialog: React.FC<DialogProps> = ({
   open,
   onClose,
@@ -20,9 +24,9 @@ export const Dialog: React.FC<DialogProps> = ({
   footer,
   className = '',
 }) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
@@ -43,12 +47,12 @@ export const Dialog: React.FC<DialogProps> = ({
       }}
     >
       <div className="dialog-heading">
-        <div>
+        <div className="dialog-heading-text">
           <h2>{title}</h2>
           {description && <p>{description}</p>}
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Закрыть окно">
-          <X size={18} />
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Закрыть">
+          <X size={16} />
         </button>
       </div>
       <div className="dialog-content">{children}</div>
