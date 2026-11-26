@@ -92,7 +92,7 @@ const newSource = await page.locator('.code-editor').inputValue();
 check('Кнопка «Новая программа» создаёт шаблон', newSource.includes('Ваша программа'), newSource.split('\n')[3]);
 
 // 10. Settings dialog opens and changes font size.
-await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click(); await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
+await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click(); await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(300);
 const dialogVisible = await page.locator('dialog.app-dialog[open]').isVisible();
 check('Окно настроек открывается', dialogVisible);

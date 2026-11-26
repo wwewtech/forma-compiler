@@ -485,7 +485,7 @@ check('Кнопка копирования активна после запус�
 // Открытие настроек из меню.
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
 await page.waitForTimeout(200);
-await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
+await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(400);
 check('Настройки открываются из меню', (await page.locator('dialog.app-dialog[open]').count()) === 1);
 await page.locator('.settings-dialog input[type="range"]').fill('18');
@@ -507,7 +507,7 @@ await page.waitForTimeout(400);
 // Переключение тумблера в настройках.
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
 await page.waitForTimeout(200);
-await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
+await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(400);
 const gutterBefore = await page.locator('.line-number-gutter').count();
 const gutterToggle = page.locator('.switch-control[aria-label="Номера строк"]');

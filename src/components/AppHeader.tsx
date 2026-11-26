@@ -164,7 +164,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
                 <button type="button" role="menuitem" onClick={() => pick(onOpenSettings)}>
                   <Settings2 size={15} />
-                  Настройки и горячие клавиши
+                  Настройки
                   <kbd>Ctrl ,</kbd>
                 </button>
               </div>
