@@ -20,7 +20,6 @@ import {
   X,
 } from 'lucide-react';
 import { AppSettings } from '@/lib/app-utils';
-import { FormaMark } from '@/components/FormaMark';
 import { useWindowControls } from '@/lib/use-window-controls';
 
 interface AppHeaderProps {
@@ -111,12 +110,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <PanelLeft size={16} />
         </button>
 
-        <div className="app-brand" data-tauri-drag-region>
-          <FormaMark className="app-logo" />
-          <span className="app-brand-name" data-tauri-drag-region>Форма</span>
-        </div>
-
-        <div className="app-header-divider" aria-hidden="true" />
 
         <div className="app-document" data-tauri-drag-region>
           <span className="app-document-title" title={title} data-tauri-drag-region>{title}</span>

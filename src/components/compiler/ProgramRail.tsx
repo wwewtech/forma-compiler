@@ -101,7 +101,6 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
       <div className="rail-brand">
         <FormaMark className="rail-logo" />
         <span className="rail-name">Форма</span>
-        <span className="rail-version">1.0</span>
       </div>
 
       <div className="rail-search">

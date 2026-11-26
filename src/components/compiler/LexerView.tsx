@@ -24,13 +24,18 @@ const TABLE_TONE: Record<string, string> = {
   TI: 'tone-type',
 };
 
-const DEFAULT_WIDTHS: Record<string, number> = {
-  index: 52,
-  lexeme: 132,
-  pair: 96,
-  table: 92,
-  state: 320,
-};
+const COLUMNS = [
+  { key: 'index', label: '№', width: 52, minWidth: 44 },
+  { key: 'lexeme', label: 'Лексема', width: 116, minWidth: 68 },
+  { key: 'pair', label: 'Пара', width: 88, minWidth: 66 },
+  { key: 'table', label: 'Таблица', width: 84, minWidth: 60 },
+  { key: 'state', label: 'Состояние', width: 250, minWidth: 120 },
+  { key: 'line', label: 'Строка', width: 72, minWidth: 56 },
+] as const;
+
+const DEFAULT_WIDTHS: Record<string, number> = Object.fromEntries(
+  COLUMNS.map((column) => [column.key, column.width]),
+);
 
 export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => {
   const [subTab, setSubTab] = useState<'stream' | 'tables'>('stream');
@@ -67,7 +72,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'index',
       label: '№',
-      defaultWidth: DEFAULT_WIDTHS.index,
+      width: DEFAULT_WIDTHS.index,
       minWidth: 44,
       className: 'mono muted tabular-nums',
       cell: (step) => step.tokenIndex,
@@ -75,7 +80,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'lexeme',
       label: 'Лексема',
-      defaultWidth: DEFAULT_WIDTHS.lexeme,
+      width: DEFAULT_WIDTHS.lexeme,
       minWidth: 72,
       className: 'mono strong nowrap',
       cell: (step) => step.lexeme,
@@ -83,31 +88,32 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'pair',
       label: 'Пара',
-      defaultWidth: DEFAULT_WIDTHS.pair,
-      minWidth: 64,
+      width: DEFAULT_WIDTHS.pair,
+      minWidth: 68,
       className: 'mono muted tabular-nums nowrap',
       cell: (step) => `(${step.table}, ${step.index})`,
     },
     {
       key: 'table',
       label: 'Таблица',
-      defaultWidth: DEFAULT_WIDTHS.table,
-      minWidth: 56,
+      width: DEFAULT_WIDTHS.table,
+      minWidth: 64,
       className: 'mono nowrap',
       cell: (step) => <span className={TABLE_TONE[step.tableCode] ?? ''}>{step.tableCode}</span>,
     },
     {
       key: 'state',
       label: 'Состояние',
-      defaultWidth: DEFAULT_WIDTHS.state,
-      minWidth: 140,
+      width: DEFAULT_WIDTHS.state,
+      minWidth: 150,
       className: 'mono muted small nowrap',
       cell: (step) => step.statePath,
     },
     {
       key: 'line',
       label: 'Строка',
-      hug: true,
+      width: DEFAULT_WIDTHS.line,
+      minWidth: 60,
       align: 'right',
       className: 'mono muted tabular-nums',
       cell: (step) => step.line,
