@@ -7,6 +7,12 @@ export interface AppSettings {
   fontSize: number;
   lineNumbers: boolean;
   wordWrap: boolean;
+  minimap: boolean;
+  activeLineHighlight: boolean;
+  autoRun: boolean;
+  showPipelineStatus: boolean;
+  indentSize: number;
+  tabSize: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -14,6 +20,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
   fontSize: 14,
   lineNumbers: true,
   wordWrap: false,
+  minimap: true,
+  activeLineHighlight: true,
+  autoRun: false,
+  showPipelineStatus: true,
+  indentSize: 2,
+  tabSize: 2,
 };
 
 const STORAGE_KEY = 'forma.settings.v1';
@@ -25,9 +37,15 @@ export function loadSettings(): AppSettings {
     const value = JSON.parse(stored) as Partial<AppSettings>;
     return {
       theme: value.theme === 'dark' ? 'dark' : 'light',
-      fontSize: Math.min(20, Math.max(12, Number(value.fontSize) || 14)),
+      fontSize: Math.min(22, Math.max(11, Number(value.fontSize) || 14)),
       lineNumbers: value.lineNumbers !== false,
       wordWrap: value.wordWrap === true,
+      minimap: value.minimap !== false,
+      activeLineHighlight: value.activeLineHighlight !== false,
+      autoRun: value.autoRun === true,
+      showPipelineStatus: value.showPipelineStatus !== false,
+      indentSize: [2, 4].includes(Number(value.indentSize)) ? Number(value.indentSize) : 2,
+      tabSize: [2, 4].includes(Number(value.tabSize)) ? Number(value.tabSize) : 2,
     };
   } catch {
     return DEFAULT_SETTINGS;

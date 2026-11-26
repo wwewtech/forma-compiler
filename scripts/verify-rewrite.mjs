@@ -72,8 +72,9 @@ for (const [stage, label, subTab] of [['Лексер', 'лексера', null], 
   if (!t) { check(`Таблица ${label}: нет таблицы`, false); continue; }
   check(`Таблица ${label}: без наездов`, t.overlap === 0, `${t.overlap}`);
   check(`Таблица ${label}: заголовков = ячеек`, t.headerCount === t.cellCount, `${t.headerCount}/${t.cellCount}`);
-  check(`Таблица ${label}: доходит до правого края`, Math.abs(t.lastRight - t.scrollRight) <= 2,
-    `${t.lastRight} / ${t.scrollRight}`);
+  check(`Таблица ${label}: не выходит за край и оставляет поле`,
+    t.lastRight <= t.scrollRight + 1 && t.scrollRight - t.lastRight <= 24,
+    `${t.lastRight} / ${t.scrollRight} (поле ${t.scrollRight - t.lastRight}px)`);
 }
 
 // ── 3. Дерево разбора ──

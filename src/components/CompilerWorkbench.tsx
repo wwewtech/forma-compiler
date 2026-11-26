@@ -9,6 +9,7 @@ import { useNativeTheme } from '@/lib/use-native-theme';
 import { CompilationOutput } from '../compiler';
 import { EditorPane } from './compiler/EditorPane';
 import { StatusBar } from './compiler/StatusBar';
+import { PipelineStatus } from './compiler/PipelineStatus';
 import { InterpreterView } from './compiler/InterpreterView';
 import { LexerView } from './compiler/LexerView';
 import { PolizView } from './compiler/PolizView';
@@ -167,6 +168,14 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
           </button>
         ))}
       </div>
+
+      {settings.showPipelineStatus && (
+        <PipelineStatus
+          compilation={compilation}
+          activePhase={activePhase}
+          onPhaseChange={onPhaseChange}
+        />
+      )}
 
       <div className="stage-view">
         {activePhase === 'lexer' && <LexerView lexer={compilation.lexer} onSelectLine={setFocusedLine} />}

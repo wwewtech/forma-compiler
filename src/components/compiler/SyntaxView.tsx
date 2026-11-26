@@ -98,7 +98,7 @@ export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) 
   const derivationColumns: Array<Column<ParserResult['derivation'][number]>> = [
     { key: 'step', label: '№', width: DERIVATION_WIDTHS.step, minWidth: 44, className: 'mono muted tabular-nums', cell: (row) => row.step },
     { key: 'rule', label: 'Правило', width: DERIVATION_WIDTHS.rule, minWidth: 120, className: 'mono strong', cell: (row) => row.rule },
-    { key: 'form', label: 'Сентенциальная форма', width: DERIVATION_WIDTHS.form, minWidth: 160, className: 'mono muted small', cell: (row) => row.sententialForm },
+    { key: 'form', label: 'Сентенциальная форма', width: DERIVATION_WIDTHS.form, minWidth: 160, className: 'mono muted small wrap-anywhere', cell: (row) => row.sententialForm },
     { key: 'line', label: 'Строка', width: DERIVATION_WIDTHS.line, minWidth: 56, align: 'right', className: 'mono muted tabular-nums', cell: (row) => row.line },
   ];
 
