@@ -131,7 +131,7 @@ check('Ошибка в статусбаре красная', statusError && /rgb
 // ── 5. Настройки ──
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
 await page.waitForTimeout(200);
-await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
+await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(500);
 const dialog = await page.evaluate(() => {
   const d = document.querySelector('dialog.app-dialog[open]');
