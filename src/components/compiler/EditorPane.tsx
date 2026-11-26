@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Clipboard } from 'lucide-react';
 import { SplitPane } from '@/components/ui/split-pane';
+import { EditorMinimap } from './EditorMinimap';
 import { AppSettings } from '@/lib/app-utils';
 import { CompilerError, InterpreterResult } from '../../compiler';
 import { HighlightKind, tokenizeForHighlight } from './syntaxHighlight';
@@ -51,6 +52,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [consoleTab, setConsoleTab] = useState<'output' | 'problems'>('output');
+  const [caret, setCaret] = useState({ line: 1, column: 1 });
 
   const lines = useMemo(() => sourceCode.split('\n'), [sourceCode]);
   const lineHeight = Math.round(settings.fontSize * LINE_HEIGHT_RATIO);
@@ -62,6 +64,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const spans = useMemo(() => tokenizeForHighlight(sourceCode), [sourceCode]);
   const hasOutput = Boolean(interpreter && interpreter.output.length > 0);
 
+  // The line the caret sits on gets the same highlight as an IDE's current line.
+  const activeLine = focusedLine ?? caret.line;
+
   useEffect(() => {
     if (allErrors.length > 0) setConsoleTab('problems');
   }, [allErrors.length]);
@@ -71,6 +76,11 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     scrollRef.current?.scrollTo({ top: Math.max(0, (focusedLine - 4) * lineHeight), behavior: 'smooth' });
   }, [focusedLine, lineHeight]);
 
+  const updateCaret = (textarea: HTMLTextAreaElement) => {
+    const before = textarea.value.slice(0, textarea.selectionStart).split('\n');
+    setCaret({ line: before.length, column: (before.at(-1)?.length ?? 0) + 1 });
+  };
+
   const jumpToLine = (line: number) => {
     onFocusLine(line);
     const textarea = textareaRef.current;
@@ -79,6 +89,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     for (let i = 0; i < Math.min(line - 1, lines.length); i++) offset += lines[i].length + 1;
     textarea.focus();
     textarea.setSelectionRange(offset, offset);
+    setCaret({ line, column: 1 });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -87,72 +98,126 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       onRun();
       return;
     }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd') {
+      // Duplicate the current line, as in most code editors.
+      event.preventDefault();
+      const target = event.currentTarget;
+      const position = target.selectionStart;
+      const lineStart = sourceCode.lastIndexOf('\n', position - 1) + 1;
+      const lineEnd = sourceCode.indexOf('\n', position);
+      const end = lineEnd === -1 ? sourceCode.length : lineEnd;
+      const current = sourceCode.slice(lineStart, end);
+      const next = `${sourceCode.slice(0, end)}\n${current}${sourceCode.slice(end)}`;
+      onSourceCodeChange(next);
+      requestAnimationFrame(() => {
+        const caretAt = end + 1 + (position - lineStart);
+        target.selectionStart = caretAt;
+        target.selectionEnd = caretAt;
+        updateCaret(target);
+      });
+      return;
+    }
     if (event.key === 'Tab') {
       event.preventDefault();
       const target = event.currentTarget;
       const start = target.selectionStart;
       const end = target.selectionEnd;
+      const hasSelection = end > start;
+      if (hasSelection && sourceCode.slice(start, end).includes('\n')) {
+        // Indent a whole block when several lines are selected.
+        const blockStart = sourceCode.lastIndexOf('\n', start - 1) + 1;
+        const block = sourceCode.slice(blockStart, end);
+        const indented = block.split('\n').map((line) => `  ${line}`).join('\n');
+        const next = `${sourceCode.slice(0, blockStart)}${indented}${sourceCode.slice(end)}`;
+        onSourceCodeChange(next);
+        requestAnimationFrame(() => {
+          target.selectionStart = start + 2;
+          target.selectionEnd = end + 2 * block.split('\n').length;
+        });
+        return;
+      }
       onSourceCodeChange(`${sourceCode.slice(0, start)}  ${sourceCode.slice(end)}`);
       requestAnimationFrame(() => {
         target.selectionStart = start + 2;
         target.selectionEnd = start + 2;
+        updateCaret(target);
       });
     }
   };
 
-  const gutterWidth = Math.max(44, 16 + String(displayRows).length * 8);
+  const gutterWidth = Math.max(46, 18 + String(displayRows).length * 9);
 
   const editor = (
-    <div
-      ref={scrollRef}
-      className={`code-scroll ${settings.wordWrap ? 'is-wrapped' : ''}`}
-      style={{
-        '--editor-font-size': `${settings.fontSize}px`,
-        '--editor-line-height': `${lineHeight}px`,
-        '--gutter-width': `${gutterWidth}px`,
-      } as React.CSSProperties}
-    >
-      <div className="code-inner">
-        {settings.lineNumbers && (
-          <div aria-hidden="true" className="line-number-gutter">
-            {Array.from({ length: displayRows }, (_, index) => {
-              const line = index + 1;
-              return (
-                <div key={line} className={`${errorLines.has(line) ? 'has-error' : ''} ${focusedLine === line ? 'is-focused' : ''}`}>
-                  {line}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <div className="code-layer">
-          {(errorLines.size > 0 || focusedLine !== null) && (
-            <div aria-hidden="true" className="line-highlights">
+    <div className="editor-surface">
+      <div
+        ref={scrollRef}
+        className={`code-scroll ${settings.wordWrap ? 'is-wrapped' : ''}`}
+        style={{
+          '--editor-font-size': `${settings.fontSize}px`,
+          '--editor-line-height': `${lineHeight}px`,
+          '--gutter-width': `${gutterWidth}px`,
+        } as React.CSSProperties}
+      >
+        <div className="code-inner">
+          {settings.lineNumbers && (
+            <div aria-hidden="true" className="line-number-gutter">
               {Array.from({ length: displayRows }, (_, index) => {
                 const line = index + 1;
-                return <div key={line} className={errorLines.has(line) ? 'has-error' : focusedLine === line ? 'is-focused' : ''} />;
+                const isActive = activeLine === line;
+                return (
+                  <div
+                    key={line}
+                    className={`${errorLines.has(line) ? 'has-error' : ''} ${isActive ? 'is-active' : ''}`}
+                  >
+                    {line}
+                  </div>
+                );
               })}
             </div>
           )}
-          <pre aria-hidden="true" className="code-highlight">
-            {spans.map((span, index) => <span key={index} className={SPAN_CLASS[span.kind]}>{span.text}</span>)}
-            {'\n'}
-          </pre>
-          <textarea
-            ref={textareaRef}
-            aria-label="Исходный код программы"
-            value={sourceCode}
-            onChange={(event) => onSourceCodeChange(event.target.value)}
-            onKeyDown={handleKeyDown}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            rows={displayRows}
-            wrap={settings.wordWrap ? 'soft' : 'off'}
-            className="code-editor"
-          />
+          <div className="code-layer">
+            <div aria-hidden="true" className="line-highlights">
+              {Array.from({ length: displayRows }, (_, index) => {
+                const line = index + 1;
+                return (
+                  <div
+                    key={line}
+                    className={`${errorLines.has(line) ? 'has-error' : ''} ${activeLine === line ? 'is-active' : ''}`}
+                  />
+                );
+              })}
+            </div>
+            <pre aria-hidden="true" className="code-highlight">
+              {spans.map((span, index) => <span key={index} className={SPAN_CLASS[span.kind]}>{span.text}</span>)}
+              {'\n'}
+            </pre>
+            <textarea
+              ref={textareaRef}
+              aria-label="Исходный код программы"
+              value={sourceCode}
+              onChange={(event) => { onSourceCodeChange(event.target.value); updateCaret(event.currentTarget); }}
+              onKeyDown={handleKeyDown}
+              onClick={(event) => updateCaret(event.currentTarget)}
+              onKeyUp={(event) => updateCaret(event.currentTarget)}
+              onSelect={(event) => updateCaret(event.currentTarget)}
+              onFocus={() => setCaret((value) => value)}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={displayRows}
+              wrap={settings.wordWrap ? 'soft' : 'off'}
+              className="code-editor"
+            />
+          </div>
         </div>
       </div>
+      <EditorMinimap
+        sourceCode={sourceCode}
+        spans={spans}
+        errorLines={errorLines}
+        activeLine={activeLine}
+        lineHeight={lineHeight}
+      />
     </div>
   );
 
@@ -180,6 +245,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           </button>
         </div>
         <div className="console-tail">
+          <span className="editor-caret-readout">Строка {caret.line}, столбец {caret.column}</span>
           {lastRunAt && <span className="console-dot" title="Программа запускалась" />}
           <button type="button" className="icon-button" onClick={onCopyOutput} disabled={!hasOutput} aria-label="Копировать вывод">
             <Clipboard size={13} />

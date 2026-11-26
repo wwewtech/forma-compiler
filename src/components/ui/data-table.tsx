@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 
 export interface Column<Row> {
   key: string;
@@ -6,11 +6,10 @@ export interface Column<Row> {
   /** Rendered cell content. */
   cell: (row: Row, index: number) => React.ReactNode;
   className?: string;
+  width: number;
   minWidth?: number;
-  defaultWidth?: number;
+  /** Right-aligned numeric column. */
   align?: 'left' | 'right';
-  /** Columns without a width shrink to their content. */
-  hug?: boolean;
 }
 
 interface DataTableProps<Row> {
@@ -18,48 +17,46 @@ interface DataTableProps<Row> {
   rows: Row[];
   rowKey: (row: Row, index: number) => React.Key;
   onRowClick?: (row: Row) => void;
-  rowClassName?: (row: Row, index: number) => string;
   empty?: React.ReactNode;
-  /** Column width overrides keyed by column key. */
   widths: Record<string, number>;
   onWidthsChange: (key: string, width: number) => void;
 }
 
-const MIN_COLUMN = 48;
-const MAX_COLUMN = 720;
+const MIN_COLUMN = 44;
+const MAX_COLUMN = 900;
 
 /**
- * Table with resizable columns, like a code editor's output grid.
- * Widths are controlled by the caller so they can persist across tab switches.
+ * Table with independently resizable columns, the way spreadsheet and editor
+ * panes behave: every column has an explicit pixel width, the table is exactly
+ * as wide as its columns, and a filler cell absorbs any leftover space so
+ * cells never overlap or collapse.
  */
 export function DataTable<Row>({
   columns,
   rows,
   rowKey,
   onRowClick,
-  rowClassName,
   empty,
   widths,
   onWidthsChange,
 }: DataTableProps<Row>) {
-  const tableRef = useRef<HTMLTableElement>(null);
   const [draggingKey, setDraggingKey] = useState<string | null>(null);
 
+  const widthOf = (column: Column<Row>): number => widths[column.key] ?? column.width;
+
   const startResize = useCallback(
-    (event: React.PointerEvent, key: string) => {
+    (event: React.PointerEvent, column: Column<Row>) => {
       event.preventDefault();
       event.stopPropagation();
-      const column = columns.find((candidate) => candidate.key === key);
-      if (!column) return;
 
-      const header = (event.currentTarget as HTMLElement).closest('th');
-      const startWidth = widths[key] ?? header?.getBoundingClientRect().width ?? 120;
       const startX = event.clientX;
-      setDraggingKey(key);
+      const startWidth = widthOf(column);
+      const min = column.minWidth ?? MIN_COLUMN;
+      setDraggingKey(column.key);
 
       const onMove = (moveEvent: PointerEvent) => {
-        const next = Math.min(MAX_COLUMN, Math.max(column.minWidth ?? MIN_COLUMN, startWidth + (moveEvent.clientX - startX)));
-        onWidthsChange(key, next);
+        const next = Math.min(MAX_COLUMN, Math.max(min, startWidth + (moveEvent.clientX - startX)));
+        onWidthsChange(column.key, Math.round(next));
       };
       const onUp = () => {
         setDraggingKey(null);
@@ -73,52 +70,48 @@ export function DataTable<Row>({
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     },
-    [columns, onWidthsChange, widths],
+    // widthOf closes over widths
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onWidthsChange, widths],
   );
 
-  const totalFixed = useMemo(
-    () => columns.reduce((sum, column) => {
-      const width = widths[column.key];
-      return column.hug || !width ? sum : sum + width;
-    }, 0),
-    [columns, widths],
-  );
+  const totalWidth = columns.reduce((sum, column) => sum + widthOf(column), 0);
 
   if (rows.length === 0 && empty) return <>{empty}</>;
 
   return (
     <div className="table-scroll">
-      <table className="data-table" ref={tableRef}>
+      <table className="data-table" style={{ width: totalWidth }}>
         <colgroup>
-          {columns.map((column) => {
-            const width = widths[column.key];
-            if (column.hug) return <col key={column.key} style={{ width: 1 }} />;
-            return <col key={column.key} style={width ? { width } : undefined} />;
-          })}
+          {columns.map((column) => (
+            <col key={column.key} style={{ width: widthOf(column) }} />
+          ))}
+          <col />
         </colgroup>
         <thead>
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`${column.className ?? ''} ${column.align === 'right' ? 'col-right' : ''}`}
-                style={column.hug ? { width: 1, whiteSpace: 'nowrap' } : undefined}
-                data-fixed={totalFixed}
+                className={column.align === 'right' ? 'col-right' : undefined}
+                aria-sort={undefined}
               >
                 <span className="th-label">{column.label}</span>
-                {!column.hug && (
-                  <span
-                    className={`col-resizer ${draggingKey === column.key ? 'is-dragging' : ''}`}
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label={`Ширина столбца «${column.label}»`}
-                    tabIndex={-1}
-                    onPointerDown={(event) => startResize(event, column.key)}
-                    onDoubleClick={() => onWidthsChange(column.key, column.defaultWidth ?? 120)}
-                  />
-                )}
+                <span
+                  className={`col-resizer ${draggingKey === column.key ? 'is-dragging' : ''}`}
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={`Ширина столбца «${column.label}»`}
+                  title="Потяните, чтобы изменить ширину. Двойной клик — сброс"
+                  onPointerDown={(event) => startResize(event, column)}
+                  onDoubleClick={(event) => {
+                    event.stopPropagation();
+                    onWidthsChange(column.key, column.width);
+                  }}
+                />
               </th>
             ))}
+            <th className="col-filler" aria-hidden="true" />
           </tr>
         </thead>
         <tbody>
@@ -128,13 +121,17 @@ export function DataTable<Row>({
               tabIndex={onRowClick ? 0 : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               onKeyDown={onRowClick ? (event) => { if (event.key === 'Enter') onRowClick(row); } : undefined}
-              className={`${onRowClick ? 'is-clickable' : ''} ${rowClassName?.(row, index) ?? ''}`}
+              className={onRowClick ? 'is-clickable' : undefined}
             >
               {columns.map((column) => (
-                <td key={column.key} className={`${column.className ?? ''} ${column.align === 'right' ? 'col-right' : ''}`}>
+                <td
+                  key={column.key}
+                  className={`${column.className ?? ''} ${column.align === 'right' ? 'col-right' : ''}`}
+                >
                   {column.cell(row, index)}
                 </td>
               ))}
+              <td className="col-filler" aria-hidden="true" />
             </tr>
           ))}
         </tbody>
