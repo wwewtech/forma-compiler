@@ -16,10 +16,11 @@ interface EditorPaneProps {
   interpreter: InterpreterResult | null;
   onRun: () => void;
   focusedLine: number | null;
-  onFocusLine: (line: number) => void;
+  onFocusLine: (line: number | null) => void;
   onCopyOutput: () => void;
   settings: AppSettings;
   lastRunAt: Date | null;
+  onCaretChange?: (caret: { line: number; column: number }) => void;
 }
 
 const SPAN_CLASS: Record<HighlightKind, string> = {
@@ -48,6 +49,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   onCopyOutput,
   settings,
   lastRunAt,
+  onCaretChange,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -65,7 +67,21 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   const hasOutput = Boolean(interpreter && interpreter.output.length > 0);
 
   // The line the caret sits on gets the same highlight as an IDE's current line.
-  const activeLine = focusedLine ?? caret.line;
+  // Both sources are clamped to the current text: after switching to a shorter
+  // program the old line number would otherwise point past the last line.
+  const activeLine = Math.min(
+    Math.max(1, focusedLine ?? caret.line),
+    Math.max(1, lines.length),
+  );
+
+  // A different program resets the caret to its first line and clears any
+  // line that was selected through an error or a table row.
+  useEffect(() => {
+    setCaret({ line: 1, column: 1 });
+    onFocusLine(null);
+    scrollRef.current?.scrollTo({ top: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceCode]);
 
   // Пока есть ошибки — показываем их; когда программа снова стала корректной,
   // возвращаемся к выводу, иначе результат выполнения остаётся скрытым.
@@ -80,7 +96,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
   const updateCaret = (textarea: HTMLTextAreaElement) => {
     const before = textarea.value.slice(0, textarea.selectionStart).split('\n');
-    setCaret({ line: before.length, column: (before.at(-1)?.length ?? 0) + 1 });
+    const next = { line: before.length, column: (before.at(-1)?.length ?? 0) + 1 };
+    setCaret(next);
+    onCaretChange?.(next);
   };
 
   const jumpToLine = (line: number) => {

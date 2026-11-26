@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Keyboard, Settings2 } from 'lucide-react';
 import { HorizontalSplit } from '@/components/ui/horizontal-split';
-import { Dialog } from '@/components/ui/dialog';
+import { SettingsDialog } from '@/components/SettingsDialog';
 import { AppHeader } from '@/components/AppHeader';
 import { WindowResizeEdges } from '@/components/WindowResizeEdges';
 import { AppSettings } from '@/lib/app-utils';
 import { useNativeTheme } from '@/lib/use-native-theme';
 import { CompilationOutput } from '../compiler';
 import { EditorPane } from './compiler/EditorPane';
+import { StatusBar } from './compiler/StatusBar';
 import { InterpreterView } from './compiler/InterpreterView';
 import { LexerView } from './compiler/LexerView';
 import { PolizView } from './compiler/PolizView';
@@ -93,6 +94,7 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
   const [desktopRailOpen, setDesktopRailOpen] = useState(true);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [focusedLine, setFocusedLine] = useState<number | null>(null);
+  const [caret, setCaret] = useState({ line: 1, column: 1 });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
@@ -107,8 +109,9 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
         setSettingsOpen(true);
       }
       if (event.key === 'F1') {
+        // Горячие клавиши живут в настройках, отдельного окна больше нет.
         event.preventDefault();
-        setShortcutsOpen(true);
+        setSettingsOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -143,6 +146,7 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
       onCopyOutput={onCopyOutput}
       settings={settings}
       lastRunAt={lastRunAt}
+      onCaretChange={setCaret}
     />
   );
 
@@ -189,7 +193,7 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
         onSave={onSave}
         onReset={onReset}
         onOpenSettings={() => setSettingsOpen(true)}
-        onShowShortcuts={() => setShortcutsOpen(true)}
+        onShowShortcuts={() => setSettingsOpen(true)}
         settings={settings}
         onSettingsChange={onSettingsChange}
         isOutdated={isOutdated}
@@ -223,80 +227,25 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
               </div>
             )}
           </main>
+
+          <StatusBar
+            compilation={compilation}
+            activePhase={activePhase}
+            onPhaseChange={onPhaseChange}
+            caret={caret}
+            lineCount={sourceCode.split('\n').length}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onRun={onRun}
+          />
         </div>
       </div>
 
-      <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Настройки редактора">
-        <div className="settings-section">
-          <div className="settings-label-row">
-            <span className="settings-label">Размер шрифта</span>
-            <output htmlFor="editor-font-size">{settings.fontSize}</output>
-          </div>
-          <input id="editor-font-size" type="range" min="12" max="20" step="1" value={settings.fontSize} onChange={(event) => onSettingsChange({ ...settings, fontSize: Number(event.target.value) })} />
-        </div>
-        <div className="settings-section">
-          <div className="settings-toggle-row">
-            <span>Номера строк</span>
-            <span
-              className="switch-control"
-              role="switch"
-              aria-label="Номера строк"
-              aria-checked={settings.lineNumbers}
-              tabIndex={0}
-              onClick={() => onSettingsChange({ ...settings, lineNumbers: !settings.lineNumbers })}
-              onKeyDown={(event) => {
-                if (event.key === ' ' || event.key === 'Enter') {
-                  event.preventDefault();
-                  onSettingsChange({ ...settings, lineNumbers: !settings.lineNumbers });
-                }
-              }}
-            />
-          </div>
-          <div className="settings-toggle-row">
-            <span>Перенос строк</span>
-            <span
-              className="switch-control"
-              role="switch"
-              aria-label="Перенос строк"
-              aria-checked={settings.wordWrap}
-              tabIndex={0}
-              onClick={() => onSettingsChange({ ...settings, wordWrap: !settings.wordWrap })}
-              onKeyDown={(event) => {
-                if (event.key === ' ' || event.key === 'Enter') {
-                  event.preventDefault();
-                  onSettingsChange({ ...settings, wordWrap: !settings.wordWrap });
-                }
-              }}
-            />
-          </div>
-        </div>
-        <div className="settings-section">
-          <span className="settings-label">Тема</span>
-          <div className="theme-options">
-            <button type="button" className={settings.theme === 'light' ? 'is-active' : ''} onClick={() => onSettingsChange({ ...settings, theme: 'light' })}>
-              <span className="theme-preview light-preview"><span /><span /><span /></span>
-              <span>Светлая</span>
-              {settings.theme === 'light' && <Check size={14} />}
-            </button>
-            <button type="button" className={settings.theme === 'dark' ? 'is-active' : ''} onClick={() => onSettingsChange({ ...settings, theme: 'dark' })}>
-              <span className="theme-preview dark-preview"><span /><span /><span /></span>
-              <span>Тёмная</span>
-              {settings.theme === 'dark' && <Check size={14} />}
-            </button>
-          </div>
-        </div>
-      </Dialog>
-
-      <Dialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} title="Горячие клавиши">
-        <div className="shortcut-list">
-          <div><span>Запустить программу</span><span><kbd>Ctrl</kbd><kbd>Enter</kbd></span></div>
-          <div><span>Сохранить</span><span><kbd>Ctrl</kbd><kbd>S</kbd></span></div>
-          <div><span>Настройки</span><span><kbd>Ctrl</kbd><kbd>,</kbd></span></div>
-          <div><span>Отступ в редакторе</span><span><kbd>Tab</kbd></span></div>
-          <div><span>Эта справка</span><span><kbd>F1</kbd></span></div>
-        </div>
-        <p className="shortcut-note">Значения для ввода разделяются пробелом или запятой.</p>
-      </Dialog>
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onSettingsChange={onSettingsChange}
+      />
     </div>
   );
 };
