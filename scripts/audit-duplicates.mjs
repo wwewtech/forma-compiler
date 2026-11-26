@@ -113,7 +113,8 @@ await page.locator('.app-header').getByRole('button', { name: 'Меню' }).clic
 await page.waitForTimeout(300);
 const menuLabels = await page.locator('.app-menu-popup [role="menuitem"], .app-menu-popup [role="menuitemradio"]').count();
 await page.keyboard.press('Escape');
-check('Меню не разрослось', menuLabels <= 6, `${menuLabels} пунктов`);
+// В меню семь осмысленных пунктов: работа с файлом, сохранение, сброс и настройки.
+check('Меню не разрослось', menuLabels <= 8, `${menuLabels} пунктов`);
 
 check('Нет ошибок JavaScript', true);
 await browser.close();

@@ -22,10 +22,19 @@ const TreeRow: React.FC<{
   parentLines: boolean[];
   expandAll: boolean | null;
   onSelectLine?: (line: number) => void;
-}> = ({ node, depth, isLast, parentLines, expandAll, onSelectLine }) => {
+  /** Called when the user toggles a node by hand; cancels the global expand mode. */
+  onManualToggle?: () => void;
+}> = ({ node, depth, isLast, parentLines, expandAll, onSelectLine, onManualToggle }) => {
   const [localOpen, setLocalOpen] = useState(depth < 5);
   const open = expandAll !== null ? expandAll : localOpen;
   const hasChildren = node.children.length > 0;
+
+  const toggle = () => {
+    // A manual click must win over a global «expand/collapse all» that is still
+    // active, otherwise the node would snap back and the tree would look frozen.
+    onManualToggle?.();
+    setLocalOpen(!open);
+  };
 
   return (
     <div className="tree-row">
@@ -44,7 +53,7 @@ const TreeRow: React.FC<{
             className="tree-toggle"
             aria-expanded={open}
             aria-label={open ? 'Свернуть узел' : 'Развернуть узел'}
-            onClick={() => setLocalOpen(!open)}
+            onClick={toggle}
           >
             {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </button>
@@ -55,7 +64,13 @@ const TreeRow: React.FC<{
         <button
           type="button"
           className={`tree-name ${node.isTerminal ? 'is-terminal' : 'is-nonterminal'}`}
-          onClick={() => node.line && onSelectLine?.(node.line)}
+          onClick={() => {
+            if (hasChildren && !node.isTerminal) {
+              toggle();
+              return;
+            }
+            if (node.line) onSelectLine?.(node.line);
+          }}
           title={node.isTerminal ? `Терминал, строка ${node.line ?? '—'}` : `Правило грамматики`}
         >
           {node.label}
@@ -75,6 +90,7 @@ const TreeRow: React.FC<{
               parentLines={[...parentLines, !isLast]}
               expandAll={expandAll}
               onSelectLine={onSelectLine}
+              onManualToggle={onManualToggle}
             />
           ))}
         </div>
@@ -143,6 +159,7 @@ export const SyntaxView: React.FC<SyntaxViewProps> = ({ parser, onSelectLine }) 
               parentLines={[]}
               expandAll={expandAll}
               onSelectLine={onSelectLine}
+              onManualToggle={() => setExpandAll(null)}
             />
           </div>
         ) : (

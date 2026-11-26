@@ -213,22 +213,6 @@ export function App() {
     }
   }, [execute, notify]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-        if (event.target instanceof HTMLTextAreaElement) return;
-        event.preventDefault();
-        handleRun();
-      }
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-        event.preventDefault();
-        handleSave();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleRun, handleSave]);
-
   const handleNewProgram = useCallback(() => {
     const code = 'program var\n  dim result int\nbegin\n  # Ваша программа #\n  result as 0;\n  write(result)\nend.';
     setSelectedPresetId('custom');
@@ -237,6 +221,40 @@ export function App() {
     execute(code, '');
     notify('Создана новая программа', 'info');
   }, [execute, notify]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+
+      if (event.key === 'Enter') {
+        if (event.target instanceof HTMLTextAreaElement) return;
+        event.preventDefault();
+        handleRun();
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      const inEditor = event.target instanceof HTMLTextAreaElement;
+
+      // Горячие клавиши без Shift — работают откуда угодно.
+      if (!event.shiftKey) {
+        if (key === 's') { event.preventDefault(); handleSave(); return; }
+        if (key === 'o') { event.preventDefault(); handleImportClick(); return; }
+        if (key === 'n') { event.preventDefault(); handleNewProgram(); return; }
+        if (key === 'r') { event.preventDefault(); handleReset(); return; }
+        if (key === 'e') { event.preventDefault(); handleExportReport(); return; }
+      }
+
+      // Ctrl+Shift+S — сохранить в файл, но не перехватываем в редакторе,
+      // чтобы не мешать выделению текста.
+      if (event.shiftKey && key === 's' && !inEditor) {
+        event.preventDefault();
+        handleExport();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleRun, handleSave, handleImportClick, handleNewProgram, handleReset, handleExportReport, handleExport]);
 
   return (
     <TooltipProvider delay={300}>

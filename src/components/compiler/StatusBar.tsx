@@ -12,13 +12,6 @@ interface StatusBarProps {
   showPipeline: boolean;
 }
 
-const PHASE_LABELS: Record<CompilerPhase, string> = {
-  lexer: 'Лексер',
-  syntax: 'Синтаксис',
-  semantic: 'Семантика',
-  poliz: 'ПОЛИЗ',
-  interpreter: 'Выполнение',
-};
 
 const STAGE_LABELS: Record<CompilerPhase, string> = {
   lexer: 'Лексический анализ',
@@ -141,10 +134,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         </span>
         <span className="ide-statusbar-item">{lineCount} строк</span>
         <span className="ide-statusbar-item">{compilation.lexer.tokens.length} лексем</span>
-        <span className="ide-statusbar-item ide-statusbar-phase">
-          <span className="ide-statusbar-dot" />
-          {PHASE_LABELS[activePhase]}
-        </span>
+
       </div>
     </footer>
   );
