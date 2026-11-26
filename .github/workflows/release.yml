@@ -10,8 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  собрать:
-    name: Собрать приложение
+  windows:
+    name: Сборка для Windows
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,21 +32,30 @@ jobs:
       - name: Установить зависимости
         run: bun install --frozen-lockfile
 
-      - name: Собрать установщик
+      - name: Собрать приложение
         run: bunx tauri build
 
-      - name: Собрать портативную версию
+      - name: Подготовить файлы
+        shell: pwsh
         run: |
-          Copy-Item "src-tauri/target/release/forma-compiler.exe" "Форма-portable.exe"
-          Copy-Item "src-tauri/target/release/bundle/nsis/"*.exe "Форма-установщик.exe"
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Copy-Item "src-tauri/target/release/forma-compiler.exe" "artifacts/forma-1.0.0-portable.exe"
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
+          Copy-Item $installer.FullName "artifacts/forma-1.0.0-setup.exe"
 
       - name: Приложить файлы к релизу
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            Форма-установщик.exe
-            Форма-portable.exe
+          files: artifacts/*.exe
           generate_release_notes: true
-          draft: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Сохранить как артефакт сборки
+        if: '!startsWith(github.ref, ''refs/tags/v'')'
+        uses: actions/upload-artifact@v4
+        with:
+          name: forma-windows
+          path: artifacts/*.exe
+          retention-days: 14
