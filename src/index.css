@@ -1660,6 +1660,13 @@
   min-height: 0;
   min-width: 0;
   overflow: auto;
+  padding: 0 4px 0 0;
+}
+
+/* Таблица держит внутренние поля, поэтому текст не упирается в границу. */
+.data-table thead th:first-child .th-label,
+.data-table tbody td:first-child {
+  padding-left: 16px;
 }
 
 .data-table {
@@ -3351,4 +3358,498 @@ button.ide-statusbar-item:hover {
 
 .stage-tab.has-error.is-active {
   border-bottom-color: var(--danger);
+}
+
+/* ---------- Доска таблиц лексера ---------- */
+
+/* Блоки выровнены по общей сетке с одинаковыми полями,
+   содержимое не прижимается к краям окна. */
+
+.table-board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 16px 20px;
+  align-content: start;
+}
+
+@media (max-width: 900px) {
+  .table-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
+.board-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.board-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-raised);
+  flex: none;
+}
+
+.board-card-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-card-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.board-card-body {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.board-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.board-row {
+  display: grid;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 12px;
+  border-bottom: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
+  font-size: 12.5px;
+  text-align: left;
+  width: 100%;
+}
+
+.board-row:last-child {
+  border-bottom: 0;
+}
+
+.board-row-4 {
+  grid-template-columns: 30px minmax(0, 1fr) 56px 72px;
+}
+
+.board-row-3 {
+  grid-template-columns: 30px minmax(0, 1fr) 76px;
+}
+
+.board-row.is-clickable {
+  cursor: pointer;
+  transition: background-color 110ms ease-out;
+}
+
+.board-row.is-clickable:hover {
+  background: var(--surface-raised);
+}
+
+.board-row.is-clickable:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.board-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.board-empty {
+  padding: 14px 12px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.board-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.board-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.board-chip-text {
+  color: var(--ink-soft);
+}
+
+.board-chip-code {
+  font-size: 10px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Счётчики таблиц в панели вкладки */
+
+.table-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.table-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.table-count-code {
+  color: var(--text-muted);
+}
+
+.table-count-value {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Единые поля у краёв ---------- */
+
+/* Ничто не прижимается к границе окна: у зон одинаковые поля,
+   поэтому содержимое читается и не выглядит обрезанным. */
+
+.subview-toolbar {
+  padding: 10px 16px;
+}
+
+.tape-head {
+  padding: 10px 16px 0;
+}
+
+.tape-body {
+  padding: 8px 16px 12px;
+}
+
+.debugger-bar {
+  padding: 10px 16px;
+}
+
+.debug-panel > header {
+  padding: 6px 16px;
+}
+
+.memory-row {
+  padding: 3px 16px;
+}
+
+.debug-instruction {
+  padding: 8px 16px 4px;
+}
+
+.stack-items {
+  padding: 0 16px 12px;
+}
+
+.panel-empty {
+  padding: 12px 16px;
+}
+
+.data-table thead th:last-child .th-label {
+  padding-right: 18px;
+}
+
+.data-table tbody td:last-child {
+  padding-right: 18px;
+}
+
+.tree-scroll {
+  padding: 12px 16px 20px;
+}
+
+.stage-bar {
+  padding: 0 12px;
+}
+
+/* ---------- Поля внутри таблиц ---------- */
+
+/* Первый и последний столбцы получают собственные поля, поэтому
+   текст не касается границы зоны ни слева, ни справа. */
+
+.data-table thead th:first-child .th-label,
+.data-table tbody td:first-child {
+  padding-left: 16px;
+}
+
+.data-table thead th:last-child .th-label,
+.data-table tbody td:last-child {
+  padding-right: 18px;
+}
+
+/* Заголовок столбца стоит на той же линии, что и его ячейки. */
+.data-table thead th .th-label {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Длинный текст в ячейках переносится, а не вылезает за столбец. */
+
+.data-table tbody td.wrap-anywhere {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Строка состояния этапов ---------- */
+
+/* Одна полоса под вкладками: каждый этап с результатом и счётчиком.
+   Успех зелёный, ошибка красная, пропущенный этап приглушён. */
+
+.pipeline-status {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 0 12px;
+  height: 30px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-raised);
+  flex: none;
+  scrollbar-width: none;
+}
+
+.pipeline-status::-webkit-scrollbar {
+  display: none;
+}
+
+.pipeline-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 110ms ease-out, color 110ms ease-out;
+}
+
+.pipeline-item:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.pipeline-item.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pipeline-item svg {
+  flex: none;
+}
+
+.pipeline-item.is-ok svg {
+  color: var(--success);
+}
+
+.pipeline-item.is-error {
+  color: var(--danger);
+}
+
+.pipeline-item.is-error svg {
+  color: var(--danger);
+}
+
+.pipeline-item.is-error:hover {
+  background: var(--danger-soft);
+}
+
+.pipeline-item.is-skipped {
+  color: var(--text-faint);
+  opacity: 0.75;
+}
+
+.pipeline-label {
+  color: inherit;
+  margin-right: 1px;
+}
+
+.pipeline-detail {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.pipeline-item.is-ok .pipeline-detail {
+  color: var(--success);
+}
+
+.pipeline-item.is-error .pipeline-detail {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.pipeline-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  padding-left: 2px;
+  border-left: 1px solid var(--line);
+  margin-left: 2px;
+  padding-left: 7px;
+}
+
+.pipeline-separator {
+  color: var(--text-muted);
+  font-size: 11px;
+  user-select: none;
+  opacity: 0.7;
+}
+
+@media (max-width: 1100px) {
+  .pipeline-count {
+    display: none;
+  }
+}
+
+/* ---------- Расширенные настройки ---------- */
+
+.settings-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.settings-row-hint {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--text-faint);
+}
+
+.settings-choice {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-sunken);
+  flex: none;
+}
+
+.settings-choice button {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms ease-out, color 110ms ease-out;
+}
+
+.settings-choice button:hover {
+  color: var(--ink);
+}
+
+.settings-choice button.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.settings-about {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.settings-about > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-about > div:last-child {
+  border-bottom: 0;
+}
+
+.settings-about dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.settings-about dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.settings-about dd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-footnote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--text-faint);
+}
+
+.settings-footnote svg {
+  flex: none;
+}
+
+/* Диалог стал больше: пять разделов на сетке. */
+dialog.app-dialog.settings-dialog {
+  width: min(820px, calc(100vw - 48px));
+  max-height: min(90dvh, 820px);
 }

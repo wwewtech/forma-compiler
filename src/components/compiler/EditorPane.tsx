@@ -158,8 +158,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       }
       onSourceCodeChange(`${sourceCode.slice(0, start)}  ${sourceCode.slice(end)}`);
       requestAnimationFrame(() => {
-        target.selectionStart = start + 2;
-        target.selectionEnd = start + 2;
+        target.selectionStart = start + settings.indentSize;
+        target.selectionEnd = start + settings.indentSize;
         updateCaret(target);
       });
     }
@@ -231,13 +231,15 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           </div>
         </div>
       </div>
-      <EditorMinimap
-        sourceCode={sourceCode}
-        spans={spans}
-        errorLines={errorLines}
-        activeLine={activeLine}
-        lineHeight={lineHeight}
-      />
+      {settings.minimap && (
+        <EditorMinimap
+          sourceCode={sourceCode}
+          spans={spans}
+          errorLines={errorLines}
+          activeLine={activeLine}
+          lineHeight={lineHeight}
+        />
+      )}
     </div>
   );
 

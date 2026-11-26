@@ -46,9 +46,14 @@ async function auditZone(label) {
       // Таблица не доходит до правого края своего контейнера
       const scroll = table.closest('.table-scroll');
       if (scroll) {
+        // Таблица не должна вылезать за контейнер; небольшое поле справа допустимо и нужно.
         const sr = scroll.getBoundingClientRect();
-        if (Math.abs(sr.right - rects[rects.length - 1].right) > 3) {
-          problems.push(`таблица не во всю ширину (${Math.round(rects[rects.length - 1].right)} / ${Math.round(sr.right)})`);
+        const tableRight = rects[rects.length - 1].right;
+        if (tableRight > sr.right + 1) {
+          problems.push(`таблица вылезает за край (${Math.round(tableRight)} / ${Math.round(sr.right)})`);
+        }
+        if (sr.right - tableRight > 24) {
+          problems.push(`слишком большое поле справа (${Math.round(sr.right - tableRight)}px)`);
         }
       }
     }

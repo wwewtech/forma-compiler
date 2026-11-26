@@ -133,9 +133,19 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
             </div>
           </div>
         ) : (
-          <span className="table-summary">
-            TW {TW_TABLE.length} · TL {TL_TABLE.length} · TN {lexer.tn.length} · TI {lexer.ti.length}
-          </span>
+          <div className="table-counts" aria-label="Размеры таблиц">
+            {([
+              ['TW', TW_TABLE.length],
+              ['TL', TL_TABLE.length],
+              ['TN', lexer.tn.length],
+              ['TI', lexer.ti.length],
+            ] as const).map(([code, count]) => (
+              <span key={code} className="table-count">
+                <span className="table-count-code">{code}</span>
+                <span className="table-count-value">{count}</span>
+              </span>
+            ))}
+          </div>
         )}
       </div>
 
@@ -156,65 +166,84 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
           )}
         />
       ) : (
-        <div className="table-grid">
-          <section className="table-card">
-            <header><span>TN · числа</span><span>{lexer.tn.length}</span></header>
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr><th>k</th><th>Лексема</th><th>Тип</th><th className="col-right">Значение</th></tr>
-                </thead>
-                <tbody>
+        <div className="table-board">
+          <section className="board-card">
+            <header>
+              <span className="board-card-title">TN · числа</span>
+              <span className="board-card-count">{lexer.tn.length}</span>
+            </header>
+            <div className="board-card-body">
+              {lexer.tn.length > 0 ? (
+                <div className="board-rows">
                   {lexer.tn.map((entry) => (
-                    <tr key={entry.index}>
-                      <td className="mono muted tabular-nums">{entry.index}</td>
-                      <td className="mono">{entry.lexeme}</td>
-                      <td className="mono tone-type">{entry.dataType}</td>
-                      <td className="mono col-right tone-number">{entry.value}</td>
-                    </tr>
+                    <div key={entry.index} className="board-row board-row-4">
+                      <span className="mono muted tabular-nums">{entry.index}</span>
+                      <span className="mono strong">{entry.lexeme}</span>
+                      <span className="mono tone-type">{entry.dataType}</span>
+                      <span className="mono tone-number align-right">{entry.value}</span>
+                    </div>
                   ))}
-                  {lexer.tn.length === 0 && <tr><td colSpan={4} className="table-none">Нет</td></tr>}
-                </tbody>
-              </table>
+                </div>
+              ) : <p className="board-empty">Числовых констант нет</p>}
             </div>
           </section>
 
-          <section className="table-card">
-            <header><span>TI · идентификаторы</span><span>{lexer.ti.length}</span></header>
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr><th>k</th><th>Имя</th><th className="col-right">Строка</th></tr>
-                </thead>
-                <tbody>
+          <section className="board-card">
+            <header>
+              <span className="board-card-title">TI · идентификаторы</span>
+              <span className="board-card-count">{lexer.ti.length}</span>
+            </header>
+            <div className="board-card-body">
+              {lexer.ti.length > 0 ? (
+                <div className="board-rows">
                   {lexer.ti.map((entry) => (
-                    <tr key={entry.index} tabIndex={0} className="is-clickable" onClick={() => onSelectLine?.(entry.firstLine)}>
-                      <td className="mono muted tabular-nums">{entry.index}</td>
-                      <td className="mono strong">{entry.name}</td>
-                      <td className="mono muted col-right tabular-nums">{entry.firstLine}</td>
-                    </tr>
+                    <button
+                      key={entry.index}
+                      type="button"
+                      className="board-row board-row-3 is-clickable"
+                      onClick={() => onSelectLine?.(entry.firstLine)}
+                    >
+                      <span className="mono muted tabular-nums">{entry.index}</span>
+                      <span className="mono strong">{entry.name}</span>
+                      <span className="mono muted tabular-nums align-right">стр. {entry.firstLine}</span>
+                    </button>
                   ))}
-                  {lexer.ti.length === 0 && <tr><td colSpan={3} className="table-none">Нет</td></tr>}
-                </tbody>
-              </table>
+                </div>
+              ) : <p className="board-empty">Идентификаторов нет</p>}
             </div>
           </section>
 
-          <section className="table-card">
-            <header><span>TW · служебные слова</span><span>{TW_TABLE.length}</span></header>
-            <div className="token-grid">
-              {TW_TABLE.map((word, index) => (
-                <div key={word} className="token-chip"><span>{word}</span><span>(1,{index + 1})</span></div>
-              ))}
+          <section className="board-card">
+            <header>
+              <span className="board-card-title">TW · служебные слова</span>
+              <span className="board-card-count">{TW_TABLE.length}</span>
+            </header>
+            <div className="board-card-body">
+              <div className="board-chips">
+                {TW_TABLE.map((word, index) => (
+                  <span key={word} className="board-chip">
+                    <span className="board-chip-text">{word}</span>
+                    <span className="board-chip-code">(1,{index + 1})</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </section>
 
-          <section className="table-card">
-            <header><span>TL · разделители</span><span>{TL_TABLE.length}</span></header>
-            <div className="token-grid">
-              {TL_TABLE.map((delimiter, index) => (
-                <div key={`${delimiter}-${index}`} className="token-chip"><span>{formatDelimiterDisplay(delimiter)}</span><span>(2,{index + 1})</span></div>
-              ))}
+          <section className="board-card">
+            <header>
+              <span className="board-card-title">TL · разделители</span>
+              <span className="board-card-count">{TL_TABLE.length}</span>
+            </header>
+            <div className="board-card-body">
+              <div className="board-chips">
+                {TL_TABLE.map((delimiter, index) => (
+                  <span key={`${delimiter}-${index}`} className="board-chip">
+                    <span className="board-chip-text">{formatDelimiterDisplay(delimiter)}</span>
+                    <span className="board-chip-code">(2,{index + 1})</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </section>
         </div>
