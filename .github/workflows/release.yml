@@ -14,7 +14,7 @@ jobs:
     name: Сборка для Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Установить Bun
         uses: oven-sh/setup-bun@v2
