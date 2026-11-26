@@ -40,8 +40,9 @@ const initial = await page.evaluate(() => ({
   meta: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'),
   bg: getComputedStyle(document.body).backgroundColor,
 }));
-await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
-await page.getByRole('menuitemradio', { name: /Тёмная/ }).click();
+await page.keyboard.press('Control+,');
+await page.waitForTimeout(600);
+await page.locator('.theme-switch button', { hasText: /Тёмная/ }).click();
 await page.waitForTimeout(400);
 const after = await page.evaluate(() => ({
   dark: document.documentElement.classList.contains('dark'),

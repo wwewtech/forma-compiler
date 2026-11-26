@@ -1,0 +1,59 @@
+version: 2
+updates:
+  # Зависимости приложения: React, Vite, Tailwind, библиотеки интерфейса.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Saratov
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    commit-message:
+      prefix: "deps"
+    labels:
+      - сборка
+    groups:
+      # Патчи и минорные версии собираем в одну заявку, чтобы не тонуть в PR.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Мажорные обновления React, Vite и Tauri ломают API — их берём вручную.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
+      - dependency-name: tailwindcss
+        update-types: ["version-update:semver-major"]
+
+  # Rust-зависимости настольной оболочки.
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Saratov
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(rust)"
+    labels:
+      - сборка
+
+  # Сами GitHub Actions: checkout, setup-bun, tauri-action и прочие.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    labels:
+      - сборка
