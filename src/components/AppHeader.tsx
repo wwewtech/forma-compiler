@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Check,
   Download,
   FileCode2,
   FolderOpen,
-  Keyboard,
   Menu,
   Minus,
-  Moon,
   PanelLeft,
   Play,
   RotateCcw,
@@ -15,7 +12,6 @@ import {
   Settings2,
   Copy,
   Square,
-  Sun,
   Terminal,
   X,
 } from 'lucide-react';
@@ -165,43 +161,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
                 <div className="app-menu-separator" role="separator" />
 
-                <div className="app-menu-label">Тема</div>
-                <div className="app-menu-theme" role="group" aria-label="Тема">
-                  <button
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={settings.theme === 'light'}
-                    className={settings.theme === 'light' ? 'is-checked' : ''}
-                    onClick={() => onSettingsChange({ ...settings, theme: 'light' })}
-                  >
-                    <Sun size={15} />
-                    <span>Светлая</span>
-                    <Check size={14} className="theme-check" />
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={settings.theme === 'dark'}
-                    className={settings.theme === 'dark' ? 'is-checked' : ''}
-                    onClick={() => onSettingsChange({ ...settings, theme: 'dark' })}
-                  >
-                    <Moon size={15} />
-                    <span>Тёмная</span>
-                    <Check size={14} className="theme-check" />
-                  </button>
-                </div>
-
-                <div className="app-menu-separator" role="separator" />
 
                 <button type="button" role="menuitem" onClick={() => pick(onOpenSettings)}>
                   <Settings2 size={15} />
-                  Настройки редактора
+                  Настройки и горячие клавиши
                   <kbd>Ctrl ,</kbd>
-                </button>
-                <button type="button" role="menuitem" onClick={() => pick(onShowShortcuts)}>
-                  <Keyboard size={15} />
-                  Горячие клавиши
-                  <kbd>F1</kbd>
                 </button>
               </div>
             )}

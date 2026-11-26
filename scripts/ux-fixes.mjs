@@ -122,55 +122,51 @@ check('Ширину боковой панели можно менять',
   railAfter.width > railBefore.width + 40,
   `${Math.round(railBefore.width)}px → ${Math.round(railAfter.width)}px`);
 
-// 7. Меню: иконка и ровная тема.
+// 7. Меню: иконка и отсутствие дублей.
 const menuButton = page.locator('.app-header').getByRole('button', { name: 'Меню' });
 check('Кнопка меню подписана как «Меню»', await menuButton.count() === 1);
 await menuButton.click();
 await page.waitForTimeout(300);
-const themeLayout = await page.evaluate(() => {
-  const items = [...document.querySelectorAll('.app-menu-theme button')];
-  return items.map((btn) => {
-    const label = btn.querySelector('span');
-    const check = btn.querySelector('.theme-check');
-    const lr = label.getBoundingClientRect();
-    const cr = check.getBoundingClientRect();
-    return {
-      text: label.textContent,
-      labelLeft: Math.round(lr.left),
-      checkLeft: Math.round(cr.left),
-      checkOpacity: getComputedStyle(check).opacity,
-      checked: btn.getAttribute('aria-checked'),
-    };
-  });
-});
-check('Пункты темы выровнены по одной линии',
-  themeLayout.length === 2 && themeLayout[0].labelLeft === themeLayout[1].labelLeft,
-  JSON.stringify(themeLayout.map((t) => t.labelLeft)));
-check('Галочка стоит на активной теме и не двигает текст',
-  themeLayout.every((t) => t.checkLeft === themeLayout[0].checkLeft) &&
-  themeLayout.some((t) => t.checked === 'true' && t.checkOpacity === '1'),
-  JSON.stringify(themeLayout));
-
-// Переключение темы не меняет раскладку меню.
-await page.getByRole('menuitemradio', { name: /Тёмная/ }).click();
+check('В меню нет переключателя темы (он живёт в настройках)',
+  (await page.locator('.app-menu-theme').count()) === 0);
+check('В меню один пункт настроек',
+  (await page.locator('.app-menu-popup').getByRole('menuitem', { name: /Настройки/ }).count()) === 1);
+await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
-const themeLayoutDark = await page.evaluate(() => {
-  const items = [...document.querySelectorAll('.app-menu-theme button')];
-  return items.map((btn) => {
-    const label = btn.querySelector('span');
-    const check = btn.querySelector('.theme-check');
-    return {
-      labelLeft: Math.round(label.getBoundingClientRect().left),
-      checkLeft: Math.round(check.getBoundingClientRect().left),
-    };
-  });
-});
-check('Раскладка меню темы не прыгает при переключении',
-  JSON.stringify(themeLayoutDark.map((t) => t.labelLeft)) === JSON.stringify(themeLayout.map((t) => t.labelLeft)) &&
-  JSON.stringify(themeLayoutDark.map((t) => t.checkLeft)) === JSON.stringify(themeLayout.map((t) => t.checkLeft)),
-  JSON.stringify(themeLayoutDark));
 
-// 8. Логотип в сайдбаре.
+// 8. Тема переключается в настройках и раскладка не прыгает.
+await page.keyboard.press('Control+,');
+await page.waitForTimeout(500);
+const themeLayout = await page.evaluate(() => {
+  const items = [...document.querySelectorAll('.theme-switch button')];
+  return items.map((btn) => ({
+    labelLeft: Math.round(btn.getBoundingClientRect().left),
+    y: Math.round(btn.getBoundingClientRect().top),
+    width: Math.round(btn.getBoundingClientRect().width),
+    checked: btn.getAttribute('aria-checked'),
+  }));
+});
+check('Пункты темы стоят рядом в одной строке',
+  themeLayout.length === 2 && Math.abs(themeLayout[0].y - themeLayout[1].y) < 2,
+  JSON.stringify(themeLayout.map((t) => t.y)));
+check('Один из вариантов темы отмечен', themeLayout.some((t) => t.checked === 'true'));
+
+await page.locator('.theme-switch button', { hasText: /Тёмная/ }).click();
+await page.waitForTimeout(400);
+const themeLayoutDark = await page.evaluate(() => {
+  const items = [...document.querySelectorAll('.theme-switch button')];
+  return items.map((btn) => ({
+    width: Math.round(btn.getBoundingClientRect().width),
+    y: Math.round(btn.getBoundingClientRect().top),
+  }));
+});
+check('Раскладка переключателя не прыгает при смене темы',
+  themeLayoutDark.every((btn, i) => Math.abs(btn.y - themeLayout[i].y) <= 2),
+  JSON.stringify(themeLayoutDark.map((b) => b.y)));
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
+
+// 9. Логотип в сайдбаре.
 const logoInRail = await page.locator('.desktop-rail .rail-logo').count();
 check('Логотип находится в боковой панели', logoInRail === 1);
 
