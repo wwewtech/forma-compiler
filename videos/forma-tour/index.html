@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Inter Film";
+        src: url("assets/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: "Inter Film";
+        src: url("assets/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+        unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+      }
+      @font-face {
+        font-family: "Inter Film";
+        src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Mono Film";
+        src: url("assets/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: block;
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: "Mono Film";
+        src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: block;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      :root {
+        --ink: #0d0d0d;
+        --paper: #ffffff;
+        --canvas: #f3f5f0;
+        --line: #e2e2e2;
+        --muted: #5c5c5c;
+        --faint: #8a8a8a;
+        --green: #15803d;
+        --danger: #b91c1c;
+        --font: "Inter Film", sans-serif;
+        --mono: "Mono Film", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a0a0a;
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      .scene-light {
+        background: var(--canvas);
+        color: var(--ink);
+      }
+
+      .scene-paper {
+        background: var(--paper);
+        color: var(--ink);
+      }
+
+      .scene-dark {
+        background: #0a0a0a;
+        color: #f2f2f2;
+      }
+
+      /* --- общие детали --- */
+
+      .kicker {
+        font-family: var(--mono);
+        font-size: 28px;
+        letter-spacing: 0.04em;
+        color: #616161;
+      }
+
+      .kicker-light {
+        color: #9a9a9a;
+      }
+
+      .headline {
+        font-size: 62px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+      }
+
+      .subline {
+        font-size: 21px;
+        line-height: 1.45;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .subline-light {
+        color: #a5a5a5;
+      }
+
+      .frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 30px 80px rgba(10, 15, 8, 0.18), 0 2px 6px rgba(10, 15, 8, 0.08);
+      }
+
+      .frame-dark {
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.65);
+      }
+
+      .shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .zoom {
+        position: absolute;
+        inset: 0;
+      }
+
+      .zoom img {
+        transform-origin: 0 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* S1 */
+
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+        background-size: 160px 160px;
+      }
+
+      .s1-back {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 420px;
+        font-weight: 600;
+        letter-spacing: -0.06em;
+        color: rgba(255, 255, 255, 0.055);
+        line-height: 1;
+        user-select: none;
+      }
+
+      .s1-inner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+      }
+
+      .mark {
+        width: 116px;
+        height: 116px;
+      }
+
+      .wordmark {
+        display: flex;
+        gap: 4px;
+        font-size: 96px;
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+
+      .wordmark span {
+        display: inline-block;
+      }
+
+      .tagline {
+        font-family: var(--mono);
+        font-size: 28px;
+        color: #8f8f8f;
+        letter-spacing: 0.01em;
+      }
+
+      .rule {
+        height: 2px;
+        background: var(--green);
+        border-radius: 2px;
+      }
+
+      .corner-note {
+        position: absolute;
+        left: 96px;
+        bottom: 72px;
+        font-family: var(--mono);
+        font-size: 17px;
+        color: #6f6f6f;
+        letter-spacing: 0.03em;
+      }
+
+      /* S2 */
+
+      .s2-label {
+        position: absolute;
+        left: 96px;
+        bottom: 84px;
+        padding: 26px 32px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.93);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 20px 50px rgba(10, 15, 8, 0.14);
+        backdrop-filter: blur(6px);
+        max-width: 580px;
+      }
+
+      .s2-label h2 {
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        margin: 8px 0 8px;
+      }
+
+      .s2-label p {
+        font-size: 28px;
+        color: var(--muted);
+        max-width: 500px;
+        line-height: 1.4;
+      }
+
+      .s2-shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* S3 */
+
+      .s3-window {
+        position: absolute;
+        left: 96px;
+        top: 130px;
+        width: 620px;
+        height: 820px;
+      }
+
+      .s3-copy {
+        position: absolute;
+        left: 800px;
+        top: 168px;
+        width: 1010px;
+      }
+
+      .s3-title {
+        font-size: 58px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        margin-top: 14px;
+      }
+
+      .s3-count {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin-top: 26px;
+      }
+
+      .s3-count b {
+        font-family: var(--mono);
+        font-size: 76px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+
+      .s3-count span {
+        font-size: 21px;
+        color: var(--muted);
+      }
+
+      .s3-list {
+        margin-top: 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .s3-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 28px;
+        color: #2e2e2e;
+      }
+
+      .s3-item em {
+        font-family: var(--mono);
+        font-style: normal;
+        font-size: 17px;
+        color: var(--faint);
+        width: 26px;
+        flex: none;
+      }
+
+      .s3-note {
+        margin-top: 26px;
+        font-family: var(--mono);
+        font-size: 20px;
+        color: var(--faint);
+      }
+
+      /* S4 */
+
+      .s4-head {
+        position: absolute;
+        left: 96px;
+        top: 76px;
+      }
+
+      .s4-head h2 {
+        font-size: 54px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        margin-top: 10px;
+      }
+
+      .s4-window {
+        position: absolute;
+        left: 180px;
+        top: 232px;
+        width: 1560px;
+        height: 800px;
+      }
+
+      .s4-legend {
+        position: absolute;
+        left: 150px;
+        bottom: 40px;
+        display: flex;
+        gap: 12px;
+      }
+
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 12px 30px rgba(10, 15, 8, 0.14);
+        font-family: var(--mono);
+        font-size: 20px;
+        color: #2e2e2e;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex: none;
+      }
+
+      /* S5 */
+
+      .s5-window {
+        position: absolute;
+        left: 210px;
+        top: 210px;
+        width: 1500px;
+        height: 800px;
+      }
+
+      .s5-head {
+        position: absolute;
+        left: 96px;
+        top: 74px;
+      }
+
+      .keys {
+        position: absolute;
+        right: 120px;
+        bottom: 90px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .key {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 66px;
+        min-width: 92px;
+        padding: 0 20px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12), 0 14px 34px rgba(10, 15, 8, 0.18);
+        font-family: var(--mono);
+        font-size: 20px;
+        color: #1a1a1a;
+      }
+
+      .key-plus {
+        font-family: var(--mono);
+        font-size: 20px;
+        color: var(--faint);
+      }
+
+      .s5-out {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .s5-line {
+        font-family: var(--mono);
+        font-size: 15px;
+        color: #2f2f2f;
+      }
+
+      /* S6 */
+
+      .s6-head {
+        position: absolute;
+        left: 96px;
+        top: 96px;
+        width: 1000px;
+      }
+
+      .s6-head h2 {
+        font-size: 66px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1.03;
+        margin-top: 12px;
+      }
+
+      .stages {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 470px;
+        display: flex;
+        gap: 14px;
+      }
+
+      .stage {
+        flex: 1;
+        padding: 26px 24px 24px;
+        border-radius: 15px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 26px rgba(10, 15, 8, 0.06);
+      }
+
+      .stage-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+
+      .stage-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1.5px solid #cfcfcf;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .stage-icon svg {
+        width: 16px;
+        height: 16px;
+        stroke: #b3b3b3;
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .stage-num {
+        font-family: var(--mono);
+        font-size: 16px;
+        color: var(--faint);
+      }
+
+      .stage-name {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .stage-status {
+        font-family: var(--mono);
+        font-size: 19px;
+        color: var(--faint);
+        margin-top: 8px;
+      }
+
+      .stage-count {
+        font-family: var(--mono);
+        font-size: 17px;
+        color: #a8a8a8;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #f0f0f0;
+      }
+
+      .s6-track {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 452px;
+        height: 2px;
+        background: #e6e6e6;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .s6-fill {
+        height: 100%;
+        width: 0;
+        background: var(--green);
+        border-radius: 2px;
+      }
+
+      .s6-note {
+        position: absolute;
+        left: 96px;
+        bottom: 88px;
+        font-family: var(--mono);
+        font-size: 21px;
+        color: var(--muted);
+      }
+
+      /* S7 */
+
+      .s7-window {
+        position: absolute;
+        top: 258px;
+        width: 680px;
+        height: 780px;
+      }
+
+      .s7-left {
+        left: 236px;
+      }
+
+      .s7-right {
+        left: 1004px;
+      }
+
+      .s7-cap {
+        position: absolute;
+        top: 214px;
+        font-size: 28px;
+        font-weight: 500;
+        color: #2b2b2b;
+      }
+
+      .s7-cap.s7-left {
+        left: 236px;
+      }
+
+      .s7-cap.s7-right {
+        left: 1004px;
+      }
+
+      .s7-head {
+        position: absolute;
+        left: 96px;
+        top: 96px;
+      }
+
+      .s7-head h2 {
+        font-size: 54px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        margin-top: 10px;
+      }
+
+      /* S8 */
+
+      .s8-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(8, 8, 8, 0.975) 0%,
+          rgba(8, 8, 8, 0.945) 26%,
+          rgba(8, 8, 8, 0.72) 40%,
+          rgba(8, 8, 8, 0.2) 52%,
+          rgba(8, 8, 8, 0) 62%
+        );
+      }
+
+      .s8-panel {
+        position: absolute;
+        left: 96px;
+        top: 120px;
+        width: 520px;
+      }
+
+      .s8-panel h2 {
+        font-size: 58px;
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        margin-top: 12px;
+        color: #f4f4f4;
+      }
+
+      .s8-step {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .s8-step b {
+        font-family: var(--mono);
+        font-size: 58px;
+        font-weight: 600;
+        color: #6ee7a0;
+        letter-spacing: -0.03em;
+      }
+
+      .s8-step span {
+        font-family: var(--mono);
+        font-size: 28px;
+        color: #8f8f8f;
+      }
+
+      .s8-tags {
+        display: flex;
+        gap: 10px;
+        margin-top: 28px;
+        font-family: var(--mono);
+        font-size: 19px;
+        color: #b9b9b9;
+      }
+
+      .s8-tags span {
+        padding: 8px 13px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      /* S9 */
+
+      .s9-inner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+      }
+
+      .s9-row {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+
+      .s9-name {
+        font-size: 88px;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+
+      .s9-sub {
+        font-family: var(--mono);
+        font-size: 28px;
+        color: #8f8f8f;
+      }
+
+      .s9-chips {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .s9-chips span {
+        padding: 13px 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.04);
+        font-family: var(--mono);
+        font-size: 19px;
+        color: #c9c9c9;
+      }
+
+
+      /* До входа элементы скрыты; GSAP перебивает это инлайновым opacity. */
+      #s2-shot,
+      #s2-label,
+      #s3-win,
+      #s3-kicker,
+      #s3-title,
+      #s3-row,
+      #s3-note,
+      #s3-i1,
+      #s3-i2,
+      #s3-i3,
+      #s3-i4,
+      #s3-i5,
+      #s4-kicker,
+      #s4-title,
+      #s4-win,
+      #s4-c1,
+      #s4-c2,
+      #s4-c3,
+      #s4-c4,
+      #s5-kicker,
+      #s5-title,
+      #s5-win,
+      .keys,
+      #s6-kicker,
+      #s6-title,
+      #s6-note,
+      .stage,
+      #s7-kicker,
+      #s7-title,
+      #s7-cap1,
+      #s7-cap2,
+      #s7-win1,
+      #s7-win2,
+      #s8-shot,
+      #s8-kicker,
+      #s8-title,
+      #s8-step,
+      #s8-tags span,
+      #s9-row,
+      #s9-sub,
+      #s9-url,
+      #s9-chips span {
+        opacity: 0;
+      }
+
+      #s1-mark {
+        opacity: 1;
+      }
+
+      .s9-url {
+        position: absolute;
+        bottom: 66px;
+        font-family: var(--mono);
+        font-size: 20px;
+        color: #8d8d8d;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="80"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- ============ S1 · холодное открытие ============ -->
+      <section id="scene-1-open" class="scene scene-dark clip" data-start="0" data-duration="7" data-track-index="0">
+        <div class="grid-bg" id="s1-grid"></div>
+        <div class="s1-inner">
+          <svg class="mark" id="s1-mark" viewBox="0 0 120 120" aria-hidden="true">
+            <rect x="3" y="3" width="114" height="114" rx="28" fill="none" stroke="#f5f5f5" stroke-width="4" />
+            <path d="M34 40h52M34 60h34M34 80h18" stroke="#f5f5f5" stroke-width="6.5" stroke-linecap="round" />
+            <path
+              id="s1-check"
+              d="M72 78l10 10 18-20"
+              stroke="#4ade80"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+
+          <div class="wordmark" id="s1-word">
+            <span>ф</span><span>о</span><span>р</span><span>м</span><span>а</span>
+          </div>
+
+          <div class="rule" id="s1-rule" style="width: 0"></div>
+
+          <div class="tagline" id="s1-tagline">среда компиляции модельного языка</div>
+        </div>
+        <div class="corner-note" data-layout-ignore id="s1-note">вариант 112315 · пять этапов компиляции</div>
+      </section>
+
+      <!-- ============ S2 · интерфейс ============ -->
+      <section id="scene-2-interface" class="scene scene-light clip" data-start="7" data-duration="8" data-track-index="1">
+        <div class="s2-shot" id="s2-shot">
+          <img class="shot" src="assets/ui-light-lexer.png" alt="" aria-hidden="true" />
+        </div>
+
+        <div class="s2-label" id="s2-label">
+          <div class="kicker">01 · интерфейс</div>
+          <h2>Всё на одном экране</h2>
+          <p>Код, консоль и пять этапов компиляции — без переключения вкладок и окон.</p>
+        </div>
+      </section>
+
+      <!-- ============ S3 · библиотека ============ -->
+      <section id="scene-3-library" class="scene scene-paper clip" data-start="15" data-duration="9" data-track-index="2">
+        <div class="frame s3-window" id="s3-win">
+          <div class="zoom" id="s3-zoom">
+            <img src="assets/ui-light-lexer.png" alt="" aria-hidden="true" />
+          </div>
+        </div>
+
+        <div class="s3-copy">
+          <div class="kicker" id="s3-kicker">02 · библиотека</div>
+          <div class="s3-title" id="s3-title">Готовые программы</div>
+
+          <div class="s3-count" id="s3-row">
+            <b id="s3-num">0</b>
+            <span data-layout-ignore>примеров в комплекте</span>
+          </div>
+
+          <div class="s3-list">
+            <div class="s3-item" id="s3-i1"><em data-layout-ignore>01</em>Системы счисления и ветвление</div>
+            <div class="s3-item" id="s3-i2"><em data-layout-ignore>02</em>Цикл for: факториал и сумма квадратов</div>
+            <div class="s3-item" id="s3-i3"><em data-layout-ignore>03</em>Цикл while: алгоритм Евклида</div>
+            <div class="s3-item" id="s3-i4"><em data-layout-ignore>04</em>Вещественная арифметика: траектория</div>
+            <div class="s3-item" id="s3-i5"><em data-layout-ignore>05</em>Логические выражения и интервалы</div>
+          </div>
+
+          <div class="s3-note" data-layout-ignore id="s3-note">и девять тестов ошибок — по одному на каждый этап</div>
+        </div>
+      </section>
+
+      <!-- ============ S4 · редактор ============ -->
+      <section id="scene-4-editor" class="scene scene-light clip" data-start="24" data-duration="10" data-track-index="3">
+        <div class="s4-head">
+          <div class="kicker" id="s4-kicker">03 · редактор</div>
+          <h2 id="s4-title">Код, который читается</h2>
+        </div>
+
+        <div class="frame s4-window" id="s4-win">
+          <img class="shot" src="assets/ui-light-lexer.png" alt="" aria-hidden="true" />
+        </div>
+
+        <div class="s4-legend">
+          <div class="chip" data-layout-ignore id="s4-c1"><span class="dot" style="background: #7c3aed"></span>program · var</div>
+          <div class="chip" data-layout-ignore id="s4-c2"><span class="dot" style="background: #0f766e"></span>int · float</div>
+          <div class="chip" data-layout-ignore id="s4-c3"><span class="dot" style="background: #92400e"></span>101B · 2.5E-1</div>
+          <div class="chip" data-layout-ignore id="s4-c4"><span class="dot" style="background: #6b7280"></span># комментарий #</div>
+        </div>
+      </section>
+
+      <!-- ============ S5 · запуск ============ -->
+      <section id="scene-5-run" class="scene scene-light clip" data-start="34" data-duration="8" data-track-index="4">
+        <div class="s5-head">
+          <div class="kicker" id="s5-kicker">04 · запуск</div>
+          <h2 style="font-size: 54px; font-weight: 600; letter-spacing: -0.035em; margin-top: 10px" id="s5-title">
+            Один Ctrl + Enter
+          </h2>
+        </div>
+
+        <div class="frame s5-window" id="s5-win">
+          <div class="zoom" id="s5-zoom">
+            <img src="assets/ui-light-lexer.png" alt="" aria-hidden="true" />
+          </div>
+        </div>
+
+        <div class="keys">
+          <div class="key" data-layout-ignore id="s5-key1">Ctrl</div>
+          <div class="key-plus" data-layout-ignore>+</div>
+          <div class="key" data-layout-ignore id="s5-key2">Enter</div>
+        </div>
+      </section>
+
+      <!-- ============ S6 · этапы ============ -->
+      <section id="scene-6-stages" class="scene scene-paper clip" data-start="42" data-duration="10" data-track-index="5">
+        <div class="s6-head">
+          <div class="kicker" id="s6-kicker">05 · конвейер</div>
+          <h2 id="s6-title">Пять этапов — все на виду</h2>
+        </div>
+
+        <div class="stages">
+          <div class="stage" id="st1">
+            <div class="stage-top">
+              <div class="stage-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></div>
+              <div class="stage-num" data-layout-ignore>01</div>
+            </div>
+            <div class="stage-name">Лексический</div>
+            <div class="stage-status" data-layout-ignore id="st1-status">ожидание</div>
+            <div class="stage-count" data-layout-ignore id="st1-count">— лексем</div>
+          </div>
+
+          <div class="stage" id="st2">
+            <div class="stage-top">
+              <div class="stage-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></div>
+              <div class="stage-num" data-layout-ignore>02</div>
+            </div>
+            <div class="stage-name">Синтаксический</div>
+            <div class="stage-status" data-layout-ignore id="st2-status">ожидание</div>
+            <div class="stage-count" data-layout-ignore id="st2-count">— правил</div>
+          </div>
+
+          <div class="stage" id="st3">
+            <div class="stage-top">
+              <div class="stage-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></div>
+              <div class="stage-num" data-layout-ignore>03</div>
+            </div>
+            <div class="stage-name">Семантический</div>
+            <div class="stage-status" data-layout-ignore id="st3-status">ожидание</div>
+            <div class="stage-count" data-layout-ignore id="st3-count">— символов</div>
+          </div>
+
+          <div class="stage" id="st4">
+            <div class="stage-top">
+              <div class="stage-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></div>
+              <div class="stage-num" data-layout-ignore>04</div>
+            </div>
+            <div class="stage-name">ПОЛИЗ</div>
+            <div class="stage-status" data-layout-ignore id="st4-status">ожидание</div>
+            <div class="stage-count" data-layout-ignore id="st4-count">— элементов</div>
+          </div>
+
+          <div class="stage" id="st5">
+            <div class="stage-top">
+              <div class="stage-icon"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg></div>
+              <div class="stage-num" data-layout-ignore>05</div>
+            </div>
+            <div class="stage-name">Выполнение</div>
+            <div class="stage-status" data-layout-ignore id="st5-status">ожидание</div>
+            <div class="stage-count" data-layout-ignore id="st5-count">— шагов</div>
+          </div>
+        </div>
+
+        <div class="s6-track" id="s6-track"><div class="s6-fill" id="s6-fill"></div></div>
+
+        <div class="s6-note" data-layout-ignore id="s6-note">внизу окна — строка состояния со всеми этапами сразу</div>
+      </section>
+
+      <!-- ============ S7 · таблицы и дерево ============ -->
+      <section id="scene-7-detail" class="scene scene-light clip" data-start="52" data-duration="10" data-track-index="6">
+        <div class="s7-head">
+          <div class="kicker" id="s7-kicker">06 · разбор</div>
+          <h2 id="s7-title">Видно каждую деталь</h2>
+        </div>
+
+        <div class="s7-cap s7-left" id="s7-cap1">Таблицы лексем</div>
+        <div class="frame s7-window s7-left" id="s7-win1">
+          <img class="shot" src="assets/pane-tables.png" alt="" aria-hidden="true" />
+        </div>
+
+        <div class="s7-cap s7-right" id="s7-cap2">Дерево разбора</div>
+        <div class="frame s7-window s7-right" id="s7-win2">
+          <img class="shot" src="assets/pane-tree.png" alt="" aria-hidden="true" />
+        </div>
+      </section>
+
+      <!-- ============ S8 · отладчик ============ -->
+      <section id="scene-8-debugger" class="scene scene-dark clip" data-start="62" data-duration="8" data-track-index="7">
+        <div class="s2-shot" id="s8-shot">
+          <img class="shot" src="assets/ui-dark-interpreter.png" alt="" aria-hidden="true" />
+        </div>
+
+        <div class="s8-scrim" id="s8-scrim"></div>
+      <div class="s8-panel">
+          <div class="kicker kicker-light" id="s8-kicker">07 · отладчик</div>
+          <h2 id="s8-title">Разбор по шагам</h2>
+
+          <div class="s8-step" id="s8-step">
+            <b id="s8-num">0</b>
+            <span>шагов выполнения</span>
+          </div>
+
+          <div class="s8-tags" id="s8-tags">
+            <span data-layout-ignore>память</span>
+            <span data-layout-ignore>стек</span>
+            <span data-layout-ignore>трассировка</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ S9 · финал ============ -->
+      <section id="scene-9-finale" class="scene scene-dark clip" data-start="70" data-duration="10" data-track-index="8">
+        <div class="grid-bg" id="s9-grid"></div>
+        <div class="s9-inner">
+          <div class="s9-row" id="s9-row">
+            <svg class="mark" id="s9-mark" viewBox="0 0 120 120" aria-hidden="true">
+              <rect x="3" y="3" width="114" height="114" rx="28" fill="none" stroke="#f5f5f5" stroke-width="4" />
+              <path d="M34 40h52M34 60h34M34 80h18" stroke="#f5f5f5" stroke-width="6.5" stroke-linecap="round" />
+              <path
+                d="M72 78l10 10 18-20"
+                stroke="#4ade80"
+                stroke-width="7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                fill="none"
+              />
+            </svg>
+            <div class="s9-name" id="s9-name">форма</div>
+          </div>
+
+          <div class="s9-sub" id="s9-sub">компилятор, который показывает, как программа думает</div>
+
+          <div class="s9-chips" id="s9-chips">
+            <span data-layout-ignore>Windows 10 · 11</span>
+            <span data-layout-ignore>установщик и портативная версия</span>
+            <span data-layout-ignore>работает локально</span>
+          </div>
+        </div>
+
+        <div class="s9-url" data-layout-ignore id="s9-url">github.com/wwewtech/forma-compiler</div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      /* ---------- помощники ---------- */
+      const countTo = (el, to, at, dur, suffix) => {
+        const state = { v: 0 };
+        tl.to(
+          state,
+          {
+            v: to,
+            duration: dur,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = String(Math.round(state.v));
+            },
+            onComplete: () => {
+              if (suffix) el.textContent = String(to);
+            },
+          },
+          at
+        );
+      };
+
+      /* ================= S1 · 0–7 ================= */
+      tl.fromTo("#s1-grid", { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power2.out" }, 0.1);
+
+      tl.fromTo(
+        "#s1-mark",
+        { opacity: 1, scale: 0.9 },
+        { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" },
+        0
+      );
+
+      const checkPath = document.getElementById("s1-check");
+      const checkLen = 62;
+      checkPath.style.strokeDasharray = String(checkLen);
+      checkPath.style.strokeDashoffset = String(checkLen);
+      tl.to("#s1-check", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 0.9);
+
+      tl.fromTo(
+        "#s1-word span",
+        { opacity: 0.55, y: 26 },
+        { opacity: 1, y: 0, duration: 0.75, ease: "power3.out", stagger: 0.075 },
+        0.35
+      );
+
+      tl.to("#s1-rule", { width: 148, duration: 0.6, ease: "power2.out" }, 1.7);
+
+      tl.fromTo(
+        "#s1-tagline",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+        1.95
+      );
+
+      tl.fromTo(
+        "#s1-note",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+        3.1
+      );
+
+      tl.fromTo(".s1-inner", { scale: 1 }, { scale: 1.04, duration: 4.2, ease: "none" }, 2.1);
+      tl.to("#s1-rule", { width: 168, duration: 3.6, ease: "sine.inOut" }, 2.4);
+      tl.to(".s1-inner, #s1-note", { opacity: 0, duration: 0.55, ease: "power2.in" }, 6.15);
+
+      /* ================= S2 · 7–15 ================= */
+      tl.fromTo(
+        "#s2-shot",
+        { scale: 1.14, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 2.4, ease: "power3.out" },
+        7.05
+      );
+
+      tl.fromTo(
+        "#s2-label",
+        { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+        8.9
+      );
+
+      tl.to("#s2-shot", { scale: 1.03, duration: 5.4, ease: "none" }, 9.6);
+
+      /* ================= S3 · 15–24 ================= */
+      tl.fromTo(
+        "#s3-win",
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
+        15.05
+      );
+
+      tl.fromTo(
+        "#s3-zoom img",
+        { scale: 1.02 },
+        { scale: 2.18, duration: 3.2, ease: "power2.inOut" },
+        15.3
+      );
+      tl.fromTo(
+        "#s3-zoom",
+        { x: 0, y: 0 },
+        { x: 0, y: -132, duration: 3.2, ease: "power2.inOut" },
+        15.3
+      );
+
+      tl.fromTo("#s3-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 15.35);
+      tl.fromTo("#s3-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 15.5);
+      tl.fromTo("#s3-row", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 15.8);
+
+      countTo(document.getElementById("s3-num"), 14, 16.0, 1.3);
+
+      ["#s3-i1", "#s3-i2", "#s3-i3", "#s3-i4", "#s3-i5"].forEach((sel, i) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, x: 26 },
+          { opacity: 1, x: 0, duration: 0.55, ease: "power2.out" },
+          16.5 + i * 0.16
+        );
+      });
+
+      tl.fromTo("#s3-note", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 17.6);
+
+      /* ================= S4 · 24–34 ================= */
+      tl.fromTo("#s4-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 24.1);
+      tl.fromTo("#s4-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 24.25);
+
+      tl.fromTo(
+        "#s4-win",
+        { opacity: 0, y: 60, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: "power3.out" },
+        24.4
+      );
+
+      tl.fromTo(
+        "#s4-win img",
+        { scale: 1.28 },
+        { scale: 1.12, duration: 9.4, ease: "none" },
+        24.5
+      );
+
+      ["#s4-c1", "#s4-c2", "#s4-c3", "#s4-c4"].forEach((sel, i) => {
+        tl.fromTo(
+          sel,
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
+          26.0 + i * 0.18
+        );
+      });
+
+      /* ================= S5 · 34–42 ================= */
+      tl.fromTo("#s5-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 34.1);
+      tl.fromTo("#s5-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 34.25);
+
+      tl.fromTo(
+        "#s5-win",
+        { opacity: 0, y: 46 },
+        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
+        34.3
+      );
+
+      // камера опускается к консоли
+      tl.fromTo("#s5-zoom img", { scale: 1.9 }, { scale: 2.05, duration: 7.4, ease: "none" }, 34.4);
+      tl.fromTo("#s5-zoom", { x: -520, y: -540 }, { x: -530, y: -610, duration: 7.4, ease: "none" }, 34.4);
+
+      tl.fromTo(
+        ".keys",
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+        35.4
+      );
+
+      tl.to("#s5-key1", { scale: 0.9, y: 4, duration: 0.12, ease: "power2.in" }, 36.2);
+      tl.to("#s5-key1", { scale: 1, y: 0, duration: 0.22, ease: "back.out(2)" }, 36.34);
+      tl.to("#s5-key2", { scale: 0.9, y: 4, duration: 0.12, ease: "power2.in" }, 36.5);
+      tl.to("#s5-key2", { scale: 1, y: 0, duration: 0.26, ease: "back.out(2)" }, 36.64);
+
+      /* ================= S6 · 42–52 ================= */
+      tl.fromTo("#s6-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 42.1);
+      tl.fromTo("#s6-title", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 42.25);
+
+      const stageIds = ["st1", "st2", "st3", "st4", "st5"];
+      const stageLabels = ["лексем", "правил", "символов", "элементов", "шагов"];
+      const stageValues = [111, 462, 7, 57, 143];
+
+      stageIds.forEach((id, i) => {
+        const at = 43.0 + i * 0.62;
+        tl.fromTo(
+          `#${id}`,
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+          at
+        );
+        tl.to(`#${id} .stage-icon`, { borderColor: "#15803d", duration: 0.3, ease: "power2.out" }, at + 0.28);
+        tl.to(`#${id} .stage-icon svg`, { stroke: "#15803d", duration: 0.3, ease: "power2.out" }, at + 0.28);
+        tl.fromTo(`#${id} .stage-icon`, { scale: 0.7 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, at + 0.28);
+
+        const status = document.getElementById(`${id}-status`);
+        tl.call(() => { status.textContent = "успешно"; status.style.color = "#15803d"; }, null, at + 0.3);
+
+        const countEl = document.getElementById(`${id}-count`);
+        const target = { v: 0 };
+        tl.to(
+          target,
+          {
+            v: stageValues[i],
+            duration: 0.7,
+            ease: "power2.out",
+            onUpdate: () => { countEl.textContent = `${Math.round(target.v)} ${stageLabels[i]}`; },
+          },
+          at + 0.3
+        );
+      });
+
+      tl.fromTo("#s6-note", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 47.2);
+      tl.to("#s6-fill", { width: "100%", duration: 3.4, ease: "power2.inOut" }, 43.4);
+      tl.to("#s6-track", { opacity: 1, duration: 0.4 }, 43.0);
+      tl.fromTo(".stages", { y: 0 }, { y: -14, duration: 4.0, ease: "none" }, 48.0);
+
+      /* ================= S7 · 52–62 ================= */
+      tl.fromTo("#s7-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 52.1);
+      tl.fromTo("#s7-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 52.25);
+
+      tl.fromTo("#s7-cap1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 52.8);
+      tl.fromTo("#s7-cap2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 53.0);
+
+      tl.fromTo(
+        "#s7-win1",
+        { opacity: 0, x: -60, scale: 0.97 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.95, ease: "power3.out" },
+        52.4
+      );
+      tl.fromTo(
+        "#s7-win2",
+        { opacity: 0, x: 60, scale: 0.97 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.95, ease: "power3.out" },
+        52.6
+      );
+
+      tl.fromTo("#s3-zoom", { y: -132 }, { y: -168, duration: 4.2, ease: "none" }, 19.6);
+      tl.fromTo("#s3-title", { y: 0 }, { y: -6, duration: 4.2, ease: "none" }, 19.6);
+
+      tl.fromTo("#s7-win1", { y: 0 }, { y: -18, duration: 8.4, ease: "none" }, 53.2);
+      tl.fromTo("#s7-win2", { y: 0 }, { y: -10, duration: 8.4, ease: "none" }, 53.2);
+
+      /* ================= S8 · 62–70 ================= */
+      tl.fromTo(
+        "#s8-shot",
+        { scale: 1.12, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 1.6, ease: "power3.out" },
+        62.05
+      );
+
+      tl.fromTo("#s8-scrim", { opacity: 0.5 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 62.1);
+      tl.fromTo("#s8-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 62.5);
+      tl.fromTo("#s8-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 62.65);
+
+      tl.fromTo("#s8-step", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 62.95);
+      countTo(document.getElementById("s8-num"), 143, 63.1, 1.6);
+
+      tl.fromTo(
+        "#s8-tags span",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", stagger: 0.12 },
+        63.4
+      );
+
+      tl.fromTo("#s8-shot", { scale: 1 }, { scale: 1.06, duration: 5.2, ease: "none" }, 64.6);
+      tl.fromTo("#s8-shot", { x: 0 }, { x: -22, duration: 5.2, ease: "none" }, 64.6);
+
+      /* ================= S9 · 70–80 ================= */
+      tl.fromTo("#s9-grid", { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power2.out" }, 70.0);
+      tl.fromTo(
+        "#s9-row",
+        { opacity: 0, y: 30, scale: 0.96 },
+        { opacity: 1, y: 0, scale: 1, duration: 1.0, ease: "power3.out" },
+        70.3
+      );
+      tl.fromTo("#s9-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 71.2);
+      tl.fromTo(
+        "#s9-chips span",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.12 },
+        71.8
+      );
+      tl.fromTo("#s9-url", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 72.6);
+      tl.fromTo(".s9-inner", { scale: 1 }, { scale: 1.035, duration: 6.4, ease: "none" }, 73.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>

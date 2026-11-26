@@ -41,3 +41,7 @@ yarn-error.log*
 # Временные файлы
 *.tmp
 *.bak
+# Видео HyperFrames: рендеры и служебные файлы не храним в репозитории
+videos/**/out/
+videos/**/.hyperframes/
+videos/**/node_modules/
