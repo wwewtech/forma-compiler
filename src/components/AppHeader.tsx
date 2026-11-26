@@ -144,27 +144,40 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <div className="app-menu-popup" role="menu">
                 <button type="button" role="menuitem" onClick={() => pick(onNewProgram)}>
                   <FileCode2 size={15} />
-                  Новая программа
+                  <span className="app-menu-text">Новая программа</span>
+                  <kbd>Ctrl N</kbd>
                 </button>
                 <button type="button" role="menuitem" onClick={() => pick(onImport)}>
                   <FolderOpen size={15} />
-                  Открыть файл
+                  <span className="app-menu-text">Открыть файл</span>
+                  <kbd>Ctrl O</kbd>
                 </button>
                 <button type="button" role="menuitem" onClick={() => pick(onExport)}>
                   <Download size={15} />
-                  Сохранить в файл
+                  <span className="app-menu-text">Сохранить в файл</span>
+                  <kbd>Ctrl Shift S</kbd>
                 </button>
                 <button type="button" role="menuitem" onClick={() => pick(onExportReport)}>
                   <Terminal size={15} />
-                  Отчёт о компиляции
+                  <span className="app-menu-text">Отчёт о компиляции</span>
+                  <kbd>Ctrl E</kbd>
+                </button>
+                <button type="button" role="menuitem" onClick={() => pick(onSave)}>
+                  <Save size={15} />
+                  <span className="app-menu-text">Сохранить</span>
+                  <kbd>Ctrl S</kbd>
+                </button>
+                <button type="button" role="menuitem" onClick={() => pick(onReset)}>
+                  <RotateCcw size={15} />
+                  <span className="app-menu-text">Вернуть исходный пример</span>
+                  <kbd>Ctrl R</kbd>
                 </button>
 
                 <div className="app-menu-separator" role="separator" />
 
-
                 <button type="button" role="menuitem" onClick={() => pick(onOpenSettings)}>
                   <Settings2 size={15} />
-                  Настройки
+                  <span className="app-menu-text">Настройки</span>
                   <kbd>Ctrl ,</kbd>
                 </button>
               </div>

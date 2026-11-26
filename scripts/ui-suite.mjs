@@ -360,7 +360,7 @@ await page.locator('.app-header').getByRole('button', { name: 'Меню' }).clic
 await page.waitForTimeout(300);
 check('Меню открывается', (await page.locator('.app-menu-popup').count()) === 1);
 const menuCount = await page.locator('.app-menu-popup button').count();
-check('В меню пять пунктов', menuCount === 5, String(menuCount));
+check('В меню семь пунктов', menuCount === 7, String(menuCount));
 check('Тема не дублируется в меню',
   (await page.locator('.app-menu-theme').count()) === 0);
 check('Настройки открываются из меню',
