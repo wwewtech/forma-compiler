@@ -9,7 +9,6 @@ import { useNativeTheme } from '@/lib/use-native-theme';
 import { CompilationOutput } from '../compiler';
 import { EditorPane } from './compiler/EditorPane';
 import { StatusBar } from './compiler/StatusBar';
-import { PipelineStatus } from './compiler/PipelineStatus';
 import { InterpreterView } from './compiler/InterpreterView';
 import { LexerView } from './compiler/LexerView';
 import { PolizView } from './compiler/PolizView';
@@ -169,14 +168,6 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
         ))}
       </div>
 
-      {settings.showPipelineStatus && (
-        <PipelineStatus
-          compilation={compilation}
-          activePhase={activePhase}
-          onPhaseChange={onPhaseChange}
-        />
-      )}
-
       <div className="stage-view">
         {activePhase === 'lexer' && <LexerView lexer={compilation.lexer} onSelectLine={setFocusedLine} />}
         {activePhase === 'syntax' && <SyntaxView parser={compilation.parser} onSelectLine={setFocusedLine} />}
@@ -236,16 +227,17 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
               </div>
             )}
           </main>
-
-          <StatusBar
-            compilation={compilation}
-            activePhase={activePhase}
-            onPhaseChange={onPhaseChange}
-            caret={caret}
-            lineCount={sourceCode.split('\n').length}
-          />
         </div>
       </div>
+
+      <StatusBar
+        compilation={compilation}
+        activePhase={activePhase}
+        onPhaseChange={onPhaseChange}
+        caret={caret}
+        lineCount={sourceCode.split('\n').length}
+        showPipeline={settings.showPipelineStatus}
+      />
 
       <SettingsDialog
         open={settingsOpen}

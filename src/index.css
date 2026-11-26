@@ -3853,3 +3853,184 @@ dialog.app-dialog.settings-dialog {
   width: min(820px, calc(100vw - 48px));
   max-height: min(90dvh, 820px);
 }
+
+/* ---------- Статусбар во всю ширину окна ---------- */
+
+/* Полоса прижата к низу приложения, идёт от левого края до правого
+   и перекрывает сайдбар: это общий футер, а не часть рабочей области. */
+
+.ide-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 30px;
+  padding: 0 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  flex: none;
+  width: 100%;
+  user-select: none;
+  overflow: hidden;
+}
+
+.ide-statusbar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ide-statusbar-pipeline {
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0;
+}
+
+.ide-statusbar-pipeline::-webkit-scrollbar {
+  display: none;
+}
+
+.ide-statusbar-meta {
+  flex: none;
+  gap: 4px;
+}
+
+.ide-statusbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  transition: background-color 110ms ease-out, color 110ms ease-out;
+}
+
+.ide-statusbar-item.is-ok {
+  color: var(--success);
+}
+
+.ide-statusbar-item.is-error {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.ide-statusbar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+
+.ide-statusbar-phase {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* Этапы внутри футера занимают всю ширину и не дублируют вкладки. */
+
+.ide-statusbar .pipeline-item {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  flex: none;
+}
+
+.ide-statusbar .pipeline-item:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.ide-statusbar .pipeline-item.is-active {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+
+.ide-statusbar .pipeline-item.is-ok svg {
+  color: var(--success);
+}
+
+.ide-statusbar .pipeline-item.is-error {
+  color: var(--danger);
+}
+
+.ide-statusbar .pipeline-item.is-error svg {
+  color: var(--danger);
+}
+
+.ide-statusbar .pipeline-item.is-error:hover {
+  background: var(--danger-soft);
+}
+
+.ide-statusbar .pipeline-item.is-skipped {
+  color: var(--text-faint);
+  opacity: 0.8;
+}
+
+.ide-statusbar .pipeline-label {
+  color: inherit;
+}
+
+.ide-statusbar .pipeline-detail {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.ide-statusbar .pipeline-item.is-ok .pipeline-detail {
+  color: var(--success);
+}
+
+.ide-statusbar .pipeline-item.is-error .pipeline-detail {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.ide-statusbar .pipeline-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  padding-left: 7px;
+  margin-left: 2px;
+  border-left: 1px solid var(--line);
+}
+
+.ide-statusbar .pipeline-separator {
+  color: var(--text-muted);
+  opacity: 0.55;
+  font-size: 11px;
+  user-select: none;
+  flex: none;
+}
+
+@media (max-width: 1200px) {
+  .ide-statusbar .pipeline-count {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ide-statusbar .pipeline-label {
+    display: none;
+  }
+
+  .ide-statusbar .pipeline-detail {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 700px) {
+  .ide-statusbar-meta {
+    display: none;
+  }
+}
