@@ -45,6 +45,7 @@
     "test:ui": "node scripts/ui-suite.mjs",
     "test:zones": "node scripts/audit-zones.mjs",
     "test:dupes": "node scripts/audit-duplicates.mjs",
+    "test:newline": "node scripts/verify-newline-label.mjs",
     "test:round3": "node scripts/verify-round3.mjs",
     "test:footer": "node scripts/verify-footer.mjs",
     "test:round4": "node scripts/verify-round4.mjs",

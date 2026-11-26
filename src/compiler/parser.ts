@@ -661,8 +661,8 @@ export function parse(
         if (isSimpleStmtStart(lookAhead) && lookAhead !== null && lookAhead.column >= minBodyCol) {
           // Внутри составного оператора перевод строки разделяет операторы
           skipNewlines();
-          separators.push({ label: '\\n', line: nlTok.line });
-          extendPartialRule(lastStmEv, ['\\n', 'Stm']);
+          separators.push({ label: 'Перенос строки', line: nlTok.line });
+          extendPartialRule(lastStmEv, ['Перенос строки', 'Stm']);
           lastStmEv = recordPartialRule('Stm', ['Smp'], curLine());
           const next = parseSimpleStatement();
           items.push(next.node);
