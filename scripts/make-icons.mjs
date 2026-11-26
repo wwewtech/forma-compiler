@@ -5,20 +5,21 @@ import { resolve, extname, basename } from 'node:path';
 /**
  * Собирает полный набор иконок Tauri из готового исходника.
  *
- * Принимает PNG или SVG. Если исходник нарисован с фоном вплотную к краям
- * (типичный случай после генератора), скрипт применяет squircle-маску с
- * прозрачностью, чтобы на панели задач Windows не было резкого квадрата.
+ * Принимает PNG или SVG. Основная работа — убрать прозрачные поля вокруг
+ * плитки: Windows рисует иконку в панели задач по её видимым границам, поэтому
+ * 8% пустоты по краям выглядят как «иконка слишком маленькая».
  *
  * Использование:
  *   node scripts/make-icons.mjs путь/к/иконке.png
- *   node scripts/make-icons.mjs иконка.png --radius 22 --pad 6
- *   node scripts/make-icons.mjs знак.svg --flat
+ *   node scripts/make-icons.mjs иконка.png --inset 2
+ *   node scripts/make-icons.mjs знак.svg --no-mask
  *
  * Ключи:
- *   --radius N   радиус скругления в процентах от стороны (по умолчанию 22)
- *   --pad N      безопасный отступ в процентах, сжимает знак внутрь (по умолчанию 0)
- *   --flat       не применять маску: исходник уже с прозрачным фоном
- *   --keep       не удалять промежуточные файлы
+ *   --inset N     сколько процентов оставить по краям после обрезки (по умолчанию 2)
+ *   --radius N    радиус скругления в процентах (по умолчанию 0 — не трогать форму)
+ *   --no-mask     не применять маску скругления
+ *   --no-trim     не обрезать поля (если исходник уже плотный)
+ *   --keep        не удалять промежуточные файлы
  */
 
 const args = process.argv.slice(2);
@@ -29,16 +30,17 @@ if (!input) {
   process.exit(1);
 }
 
-const flag = (name, fallback) => {
+const readNum = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   if (i === -1) return fallback;
   const value = args[i + 1];
-  return value && !value.startsWith('--') ? Number(value) : true;
+  return value && !value.startsWith('--') ? Number(value) : fallback;
 };
 
-const radiusPct = Number(flag('radius', 22));
-const padPct = Number(flag('pad', 0));
-const flat = args.includes('--flat');
+const insetPct = readNum('inset', 2);
+const radiusPct = readNum('radius', 0);
+const noMask = args.includes('--no-mask');
+const noTrim = args.includes('--no-trim');
 const keep = args.includes('--keep');
 
 const src = resolve(input);
@@ -67,10 +69,20 @@ rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 
 const SIZE = 1024;
-const base = resolve(work, 'base.png');
+const report = [];
 
-// 1. Приводим исходник к 1024×1024 с прозрачным полем.
-console.log(`Исходник: ${basename(src)} (${Math.round(statSync(src).size / 1024)} КБ)`);
+/** Видимые границы непрозрачной части в процентах от стороны. */
+const fillPercent = (file) => {
+  const box = run('magick', [file, '-alpha', 'extract', '-threshold', '5%', '-format', '%@', 'info:']).trim();
+  const m = box.match(/(\d+)x(\d+)\+(-?\d+)\+(-?\d+)/);
+  if (!m) return 0;
+  const [, w, h] = m;
+  const dims = run('magick', ['identify', '-format', '%w', file]).trim();
+  return Math.round((100 * Math.max(Number(w), Number(h))) / Number(dims));
+};
+
+// 1. Приводим к рабочему размеру.
+const base = resolve(work, 'base.png');
 run('magick', [
   src,
   '-background', 'none',
@@ -79,27 +91,32 @@ run('magick', [
   '-extent', `${SIZE}x${SIZE}`,
   base,
 ]);
+report.push(`исходник: ${basename(src)}, заполнение ${fillPercent(base)}%`);
 
-// 2. Безопасный отступ: сжимаем содержимое внутрь.
+// 2. Убираем прозрачные поля — главная причина «мелкой» иконки в трее.
 let shaped = base;
-if (padPct > 0) {
-  const inner = Math.round(SIZE * (1 - (padPct * 2) / 100));
-  const padded = resolve(work, 'padded.png');
+if (!noTrim) {
+  const trimmed = resolve(work, 'trimmed.png');
+  run('magick', [base, '-trim', '+repage', trimmed]);
+
+  // Вписываем обрезанное обратно в квадрат с минимальным полем.
+  const inner = Math.max(Math.round(SIZE * (1 - (insetPct * 2) / 100)), 2);
+  const square = resolve(work, 'squared.png');
   run('magick', [
-    base,
+    trimmed,
     '-resize', `${inner}x${inner}`,
     '-background', 'none',
     '-gravity', 'center',
     '-extent', `${SIZE}x${SIZE}`,
-    padded,
+    square,
   ]);
-  shaped = padded;
-  console.log(`Отступ: ${padPct}% с каждой стороны`);
+  shaped = square;
+  report.push(`поля обрезаны, оставлено ${insetPct}% по краям`);
 }
 
-// 3. Squircle-маска: скругляем углы, снаружи прозрачность.
-let masked = shaped;
-if (!flat) {
+// 3. Необязательное скругление поверх готовой плитки.
+let final = shaped;
+if (!noMask && radiusPct > 0) {
   const radius = Math.round(SIZE * (radiusPct / 100));
   const mask = resolve(work, 'mask.png');
   run('magick', [
@@ -108,47 +125,45 @@ if (!flat) {
     '-draw', `roundrectangle 0,0,${SIZE - 1},${SIZE - 1},${radius},${radius}`,
     mask,
   ]);
-  masked = resolve(work, 'masked.png');
-  run('magick', [shaped, mask, '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', masked]);
-  console.log(`Squircle: радиус ${radiusPct}% (${radius} px)`);
+  final = resolve(work, 'masked.png');
+  run('magick', [shaped, mask, '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', final]);
+  report.push(`скругление ${radiusPct}%`);
 }
 
-// 4. Проверяем, что углы действительно прозрачные и знак не обрезан.
-const probe = run('magick', [
-  masked,
-  '-format', '%[fx:mean.a] %[fx:w] %[fx:h]',
-  'info:',
-]).trim();
-const [meanAlpha, w, h] = probe.split(/\s+/);
-console.log(`Проверка: ${w}×${h}, средняя непрозрачность ${Math.round(Number(meanAlpha) * 100)}%`);
+const fill = fillPercent(final);
+report.push(`итог: заполнение ${fill}%`);
 
-if (Math.abs(Number(meanAlpha) - 1) < 0.001 && !flat) {
-  console.warn('  Внимание: маска не дала прозрачности — исходник, вероятно, непрозрачный целиком.');
+if (fill < 92) {
+  console.warn(`  Внимание: заполнение ${fill}% — иконка может выглядеть мелкой в трее.`);
 }
 
-// 5. Нарезаем полный набор через официальный генератор Tauri.
+// 4. Нарезаем набор официальным генератором Tauri.
 const appIcon = resolve('src-tauri', 'app-icon.png');
-copyFileSync(masked, appIcon);
-console.log('\nНарезка набора через tauri icon…');
-const out = run('bunx', ['tauri', 'icon', appIcon]);
-const created = out.split('\n').filter((l) => l.includes('→') || l.includes('->')).length;
-console.log(created ? `  создано файлов: ${created}` : '  готово');
+copyFileSync(final, appIcon);
+console.log(report.map((l) => `  ${l}`).join('\n'));
+console.log('\nНарезка через tauri icon…');
+run('bunx', ['tauri', 'icon', appIcon]);
 
-// 6. Отчёт по ключевым файлам.
-const check = [
-  ['src-tauri/icons/icon.png', '512'],
-  ['src-tauri/icons/32x32.png', '16–32'],
-  ['src-tauri/icons/128x128.png', '128'],
-  ['src-tauri/icons/icon.ico', 'Windows'],
-];
-console.log('\nКлючевые файлы:');
-for (const [file, note] of check) {
-  if (existsSync(file)) {
-    const kb = Math.round(statSync(file).size / 1024);
-    console.log(`  ✓ ${file.padEnd(34)} ${String(kb).padStart(4)} КБ  (${note})`);
-  } else {
-    console.log(`  ✗ ${file} — не создан`);
-  }
+// 5. Проверяем, что малые размеры действительно заполнены.
+console.log('\nЗаполнение по размерам:');
+const sizes = [['16x16', '16'], ['32x32', '32'], ['64x64', '64'], ['128x128', '128']];
+let worst = 100;
+for (const [file] of sizes) {
+  const path = resolve('src-tauri', 'icons', `${file}.png`);
+  if (!existsSync(path)) continue;
+  const pct = fillPercent(path);
+  worst = Math.min(worst, pct);
+  const kb = Math.round(statSync(path).size / 1024);
+  console.log(`  ${file.padEnd(10)} ${String(pct).padStart(3)}%  ${String(kb).padStart(4)} КБ`);
+}
+
+const ico = resolve('src-tauri', 'icons', 'icon.ico');
+if (existsSync(ico)) {
+  console.log(`  icon.ico   ${Math.round(statSync(ico).size / 1024)} КБ (16, 24, 32, 48, 64, 256)`);
+}
+
+if (worst < 90) {
+  console.warn(`\n  Самый маленький размер заполнен на ${worst}% — стоит уменьшить --inset.`);
 }
 
 if (!keep) {
@@ -157,4 +172,4 @@ if (!keep) {
   console.log(`\nПромежуточные файлы: ${work}`);
 }
 
-console.log('\nДальше: bun run desktop:build — и новые сборки появятся в release/.');
+console.log('\nДальше: bunx tauri build — и сборки появятся в release/.');
