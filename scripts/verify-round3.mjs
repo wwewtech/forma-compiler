@@ -127,7 +127,7 @@ check('Текст не прижат к краям ни в одной зоне',
 
 // ── 3. Строка статуса этапов ──
 const pipeline = await page.evaluate(() => {
-  const el = document.querySelector('.pipeline-status');
+  const el = document.querySelector('.ide-statusbar .ide-statusbar-pipeline');
   if (!el) return null;
   const r = el.getBoundingClientRect();
   return {
@@ -154,7 +154,7 @@ check('Названия этапов полные',
 await page.locator('[data-preset-id="err-sem-type-mismatch"]').click();
 await page.waitForTimeout(700);
 const pipelineErr = await page.evaluate(() => {
-  const el = document.querySelector('.pipeline-status');
+  const el = document.querySelector('.ide-statusbar .ide-statusbar-pipeline');
   const err = el.querySelector('.pipeline-item.is-error');
   return {
     hasError: Boolean(err),
@@ -171,7 +171,7 @@ check('Пропущенные этапы отмечены', pipelineErr.skipped 
 // Клик ведёт к этапу
 await page.locator('.stage-tab', { hasText: /Лексер/ }).click();
 await page.waitForTimeout(300);
-await page.locator('.pipeline-status .pipeline-item.is-error').click();
+await page.locator('.ide-statusbar .pipeline-item.is-error').click();
 await page.waitForTimeout(400);
 const activeStage = await page.locator('.stage-tab.is-active').innerText();
 check('Клик по ошибке открывает сломанный этап', /Семантика/.test(activeStage), activeStage.trim());
