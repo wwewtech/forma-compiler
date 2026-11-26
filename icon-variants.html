@@ -2,219 +2,351 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <title>Форма — монохром, пять форм</title>
+    <title>Форма — именной знак, пять концепций</title>
     <style>
+      @font-face {
+        font-family: "InterFilm";
+        src: url("videos/forma-tour/assets/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
-        background: #080808;
-        color: #e8e8e8;
-        font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
-        padding: 52px 46px 64px;
-        width: 1700px;
+        background: #070707;
+        color: #ececec;
+        font-family: "InterFilm", -apple-system, "Segoe UI", sans-serif;
+        padding: 56px 48px 80px;
+        width: 1760px;
       }
-      h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
-      .sub { color: #6f6f6f; font-size: 14px; margin: 6px 0 40px; }
+      h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; }
+      .lede { color: #7a7a7a; font-size: 14.5px; margin: 8px 0 44px; line-height: 1.55; max-width: 900px; }
 
-      .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+      .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
 
       .card {
-        background: #101010;
-        border: 1px solid #1e1e1e;
-        border-radius: 14px;
-        padding: 22px 18px 18px;
+        background: #0f0f0f;
+        border: 1px solid #1d1d1d;
+        border-radius: 15px;
+        padding: 20px 18px 18px;
       }
-      .num {
+      .tag {
         font-family: "JetBrains Mono", monospace;
-        font-size: 11px;
-        color: #555;
-        letter-spacing: 0.08em;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        color: #4f4f4f;
+        text-transform: uppercase;
       }
-      .hero { width: 148px; height: 148px; margin: 16px auto 18px; }
+      .hero { width: 176px; height: 176px; margin: 14px auto 16px; }
       .hero svg { width: 100%; height: 100%; display: block; }
-      .name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
-      .desc { font-size: 12px; line-height: 1.5; color: #6d6d6d; min-height: 50px; }
+      .name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; }
+      .formula {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        color: #5a5a5a;
+        margin-top: 3px;
+      }
+      .desc { font-size: 12px; line-height: 1.55; color: #757575; margin-top: 10px; min-height: 74px; }
 
       .sizes {
-        display: flex; align-items: flex-end; justify-content: center;
-        gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1c1c1c;
+        display: flex; align-items: flex-end; justify-content: center; gap: 15px;
+        margin-top: 12px; padding-top: 13px; border-top: 1px solid #1b1b1b;
       }
       .sizes > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-      .sizes span { font-family: "JetBrains Mono", monospace; font-size: 8px; color: #4a4a4a; }
+      .sizes span { font-family: "JetBrains Mono", monospace; font-size: 8px; color: #454545; }
       .s64 { width: 64px; height: 64px; }
       .s32 { width: 32px; height: 32px; }
       .s16 { width: 16px; height: 16px; }
-      .sizes svg { display: block; width: 100%; height: 100%; }
+      .sizes svg, .taskbar svg { display: block; width: 100%; height: 100%; }
+      .rail-mark svg { display: block; width: 20px; height: 20px; }
 
       .taskbar {
-        margin-top: 36px; background: #f3f3f3; border-radius: 10px;
-        padding: 16px 22px; display: flex; gap: 26px; align-items: center; justify-content: center;
+        margin-top: 34px; background: linear-gradient(#f7f7f7, #ececec);
+        border-radius: 10px; padding: 15px 20px;
+        display: flex; gap: 22px; align-items: center; justify-content: center;
       }
-      .taskbar svg { width: 36px; height: 36px; display: block; }
+      .taskbar > div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+      .taskbar .tb { width: 36px; height: 36px; }
       .taskbar em {
         font-style: normal; font-family: "JetBrains Mono", monospace;
-        font-size: 10px; color: #5a5a5a; display: block; text-align: center; margin-top: 4px;
+        font-size: 9px; color: #5c5c5c;
       }
-      .taskbar > div { display: flex; flex-direction: column; align-items: center; }
 
-      .note { margin-top: 30px; font-size: 12.5px; color: #5f5f5f; line-height: 1.65; }
+      .rail-block {
+        margin-top: 30px; background: #101010; border: 1px solid #1d1d1d;
+        border-radius: 13px; padding: 22px 26px;
+      }
+      .rail-title { font-size: 12px; color: #6a6a6a; margin-bottom: 16px; }
+      .rail-row { display: flex; gap: 34px; flex-wrap: wrap; }
+      .rail-item {
+        display: flex; align-items: center; gap: 9px;
+        background: #161616; border: 1px solid #232323;
+        border-radius: 8px; padding: 9px 14px;
+      }
+      .rail-mark { width: 20px; height: 20px; flex: none; overflow: hidden; }
+      .rail-word { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: #f0f0f0; }
+      .rail-word small {
+        display: block; font-size: 9px; font-weight: 400;
+        letter-spacing: 0.06em; color: #5e5e5e; margin-top: 1px;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .foot { margin-top: 32px; font-size: 12.5px; color: #5c5c5c; line-height: 1.7; }
+      .foot b { color: #8a8a8a; font-weight: 500; }
     </style>
   </head>
   <body>
-    <h1>Форма — строгий монохром</h1>
-    <div class="sub">Без цвета, без рамки. Глубина — монохромный градиент и тонкий внутренний контур.</div>
+    <!-- ================= СПРАЙТ ================= -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="plate" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stop-color="#2a2a2a" />
+          <stop offset="1" stop-color="#0b0b0b" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stop-color="#333333" />
+          <stop offset="0.45" stop-color="#161616" />
+          <stop offset="1" stop-color="#090909" />
+        </linearGradient>
+      </defs>
+
+      <!-- 01 · Лигатура [|] -->
+      <symbol id="ic1" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="30" fill="url(#plate)" />
+        <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#fff" stroke-opacity="0.09" />
+        <g stroke="#f7f7f7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M40 30 H26 V98 H40" />
+          <path d="M88 30 H102 V98 H88" />
+        </g>
+        <rect x="58" y="22" width="12" height="84" rx="6" fill="#f7f7f7" />
+      </symbol>
+
+      <!-- 02 · Клин / дерево разбора -->
+      <symbol id="ic2" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="30" fill="url(#plate)" />
+        <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#fff" stroke-opacity="0.09" />
+        <g fill="none" stroke="#f7f7f7" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M64 8 V62" />
+          <path d="M64 62 L34 100" />
+          <path d="M64 62 L94 100" />
+        </g>
+      </symbol>
+
+      <!-- 03 · Пятигранный срез -->
+      <symbol id="ic3" viewBox="0 0 128 128">
+        <defs>
+          <clipPath id="diamond"><path d="M64 10 L118 64 L64 118 L10 64 Z" /></clipPath>
+        </defs>
+        <rect width="128" height="128" rx="30" fill="url(#plate)" />
+        <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#fff" stroke-opacity="0.09" />
+        <g clip-path="url(#diamond)">
+          <g transform="rotate(-45 64 64)">
+            <rect x="-24" y="-30" width="176" height="20" fill="#f7f7f7" fill-opacity="0.30" />
+            <rect x="-24" y="-5" width="176" height="20" fill="#f7f7f7" fill-opacity="0.52" />
+            <rect x="-24" y="20" width="176" height="20" fill="#f7f7f7" fill-opacity="0.72" />
+            <rect x="-24" y="45" width="176" height="20" fill="#f7f7f7" fill-opacity="0.90" />
+            <rect x="-24" y="70" width="176" height="20" fill="#f7f7f7" />
+            <rect x="-24" y="95" width="176" height="20" fill="#f7f7f7" />
+          </g>
+        </g>
+      </symbol>
+
+      <!-- 04 · Изометрия со снятой гранью -->
+      <symbol id="ic4" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="30" fill="url(#plate)" />
+        <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#fff" stroke-opacity="0.09" />
+        <!-- верхняя грань -->
+        <path d="M64 16 L112 44 L64 72 L16 44 Z" fill="#dcdcdc" />
+        <!-- передняя грань со снятым блоком -->
+        <path d="M16 44 L64 72 L64 120 L16 92 Z" fill="#fafafa" />
+        <path d="M40 58 L56 66 L56 92 L40 84 Z" fill="#171717" />
+        <!-- боковая грань -->
+        <path d="M112 44 L64 72 L64 120 L112 92 Z" fill="#2c2c2c" />
+      </symbol>
+
+      <!-- 05 · Графитовое стекло с рельефом -->
+      <symbol id="ic5" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="30" fill="url(#glass)" />
+        <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#fff" stroke-opacity="0.16" />
+        <!-- верхний блик материала -->
+        <path d="M30 1 H98 A29 29 0 0 1 127 30 V52 C96 64 32 64 1 52 V30 A29 29 0 0 1 30 1 Z"
+              fill="#fff" fill-opacity="0.07" />
+        <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="2" />
+        <!-- рельефная лигатура с тенью -->
+        <g transform="translate(0.8 1.6)" opacity="0.55">
+          <g stroke="#000" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M40 30 H26 V98 H40" />
+            <path d="M88 30 H102 V98 H88" />
+          </g>
+          <rect x="58" y="22" width="12" height="84" rx="6" fill="#000" />
+        </g>
+        <g stroke="#ededed" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M40 30 H26 V98 H40" />
+          <path d="M88 30 H102 V98 H88" />
+        </g>
+        <rect x="58" y="22" width="12" height="84" rx="6" fill="#ededed" />
+      </symbol>
+
+      <!-- Плоские версии для сайдбара -->
+      <symbol id="fl1" viewBox="0 0 128 128">
+        <g stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M40 30 H26 V98 H40" />
+          <path d="M88 30 H102 V98 H88" />
+        </g>
+        <rect x="58" y="22" width="12" height="84" rx="6" fill="currentColor" />
+      </symbol>
+      <symbol id="fl2" viewBox="0 0 128 128">
+        <g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M64 8 V62" />
+          <path d="M64 62 L34 100" />
+          <path d="M64 62 L94 100" />
+        </g>
+      </symbol>
+      <symbol id="fl3" viewBox="0 0 128 128">
+        <defs>
+          <clipPath id="diamondFlat"><path d="M64 10 L118 64 L64 118 L10 64 Z" /></clipPath>
+        </defs>
+        <g clip-path="url(#diamondFlat)">
+          <g transform="rotate(-45 64 64)" fill="currentColor">
+            <rect x="-24" y="-30" width="176" height="20" fill-opacity="0.32" />
+            <rect x="-24" y="-5" width="176" height="20" fill-opacity="0.54" />
+            <rect x="-24" y="20" width="176" height="20" fill-opacity="0.74" />
+            <rect x="-24" y="45" width="176" height="20" fill-opacity="0.9" />
+            <rect x="-24" y="70" width="176" height="20" />
+            <rect x="-24" y="95" width="176" height="20" />
+          </g>
+        </g>
+      </symbol>
+      <symbol id="fl4" viewBox="0 0 128 128">
+        <path d="M64 16 L112 44 L64 72 L16 44 Z" fill="currentColor" fill-opacity="0.55" />
+        <path d="M16 44 L64 72 L64 120 L16 92 Z" fill="currentColor" />
+        <path d="M112 44 L64 72 L64 120 L112 92 Z" fill="currentColor" fill-opacity="0.35" />
+      </symbol>
+      <symbol id="fl5" viewBox="0 0 128 128">
+        <g stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M40 30 H26 V98 H40" />
+          <path d="M88 30 H102 V98 H88" />
+        </g>
+        <rect x="58" y="22" width="12" height="84" rx="6" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <h1>Форма — именной знак, не пиктограмма</h1>
+    <div class="lede">
+      Пять концепций из разбора. Каждая — самостоятельная марка, а не глиф из иконного пака.
+      Под каждой: реальные размеры 64 / 32 / 16 px и плоская версия для сайдбара.
+    </div>
 
     <div class="grid">
-      <!-- ========== 01 · ШЕВРОН ========== -->
+      <!-- 01 -->
       <div class="card">
-        <div class="num">01 / ШЕВРОН</div>
-        <div class="hero">
-          <svg viewBox="0 0 128 128">
-            <defs>
-              <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232323" />
-                <stop offset="1" stop-color="#0b0b0b" />
-              </linearGradient>
-            </defs>
-            <rect width="128" height="128" rx="28" fill="url(#bg1)" />
-            <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" stroke-opacity="0.08" />
-            <path d="M40 42 L62 64 L40 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M70 42 L92 64 L70 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </div>
-        <div class="name">Шеврон</div>
-        <div class="desc">Два знака «дальше» — программа прогоняется через среду. Классика командной строки, но крупно и без мелочей.</div>
+        <div class="tag">01 / Лигатура</div>
+        <div class="hero"><svg><use href="#ic1" /></svg></div>
+        <div class="name">Лигатура [|]</div>
+        <div class="formula">скобки + ось = «Ф»</div>
+        <div class="desc">Две скобки и стержень между ними. Читается сразу двумя способами: как буква «Ф» и как синтаксис языка с курсором. Три штриха — нечему слипаться в 16 px.</div>
         <div class="sizes">
-          <div><div class="s64"><svg viewBox="0 0 128 128"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#a1)"/><path d="M40 42L62 64L40 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 42L92 64L70 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>64</span></div>
-          <div><div class="s32"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><path d="M38 40L62 64L38 88" fill="none" stroke="#fafafa" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 40L92 64L68 88" fill="none" stroke="#fafafa" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>32</span></div>
-          <div><div class="s16"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#141414"/><path d="M36 38L62 64L36 90" fill="none" stroke="#fafafa" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 38L92 64L66 90" fill="none" stroke="#fafafa" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>16</span></div>
+          <div><div class="s64"><svg><use href="#ic1" /></svg></div><span>64</span></div>
+          <div><div class="s32"><svg><use href="#ic1" /></svg></div><span>32</span></div>
+          <div><div class="s16"><svg><use href="#ic1" /></svg></div><span>16</span></div>
         </div>
       </div>
 
-      <!-- ========== 02 · ВОРОНКА ========== -->
+      <!-- 02 -->
       <div class="card">
-        <div class="num">02 / ВОРОНКА</div>
-        <div class="hero">
-          <svg viewBox="0 0 128 128">
-            <defs>
-              <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232323" />
-                <stop offset="1" stop-color="#0b0b0b" />
-              </linearGradient>
-            </defs>
-            <rect width="128" height="128" rx="28" fill="url(#bg2)" />
-            <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" stroke-opacity="0.08" />
-            <path d="M34 38 L94 38 L64 72 Z" fill="#fafafa" />
-            <rect x="58" y="78" width="12" height="18" rx="6" fill="#fafafa" />
-          </svg>
-        </div>
-        <div class="name">Воронка</div>
-        <div class="desc">Широкий вход сжимается в одну точку на выходе. Ровно то, что делает компилятор с текстом программы.</div>
+        <div class="tag">02 / Клин</div>
+        <div class="hero"><svg><use href="#ic2" /></svg></div>
+        <div class="name">Дерево разбора</div>
+        <div class="formula">ствол → две ветви</div>
+        <div class="desc">Монолит: ствол срезает верхний край и расщепляется под 45° на две ветви. Архитектурная форма, а не «git-branch» с кружками.</div>
         <div class="sizes">
-          <div><div class="s64"><svg viewBox="0 0 128 128"><defs><linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#a2)"/><path d="M34 38L94 38L64 72Z" fill="#fafafa"/><rect x="58" y="78" width="12" height="18" rx="6" fill="#fafafa"/></svg></div><span>64</span></div>
-          <div><div class="s32"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><path d="M30 34L98 34L64 72Z" fill="#fafafa"/><rect x="55" y="78" width="18" height="20" rx="9" fill="#fafafa"/></svg></div><span>32</span></div>
-          <div><div class="s16"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#141414"/><path d="M24 28L104 28L64 72Z" fill="#fafafa"/><rect x="52" y="78" width="24" height="22" rx="11" fill="#fafafa"/></svg></div><span>16</span></div>
+          <div><div class="s64"><svg><use href="#ic2" /></svg></div><span>64</span></div>
+          <div><div class="s32"><svg><use href="#ic2" /></svg></div><span>32</span></div>
+          <div><div class="s16"><svg><use href="#ic2" /></svg></div><span>16</span></div>
         </div>
       </div>
 
-      <!-- ========== 03 · ТРИ ПРОХОДА ========== -->
+      <!-- 03 -->
       <div class="card">
-        <div class="num">03 / ПРОХОДЫ</div>
-        <div class="hero">
-          <svg viewBox="0 0 128 128">
-            <defs>
-              <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232323" />
-                <stop offset="1" stop-color="#0b0b0b" />
-              </linearGradient>
-            </defs>
-            <rect width="128" height="128" rx="28" fill="url(#bg3)" />
-            <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" stroke-opacity="0.08" />
-            <rect x="34" y="64" width="14" height="30" rx="7" fill="#4d4d4d" />
-            <rect x="57" y="48" width="14" height="46" rx="7" fill="#9a9a9a" />
-            <rect x="80" y="32" width="14" height="62" rx="7" fill="#fafafa" />
-          </svg>
-        </div>
-        <div class="name">Проходы</div>
-        <div class="desc">Три штриха растут слева направо и светлеют: лексер, синтаксис, семантика. Прогресс виден без подписи.</div>
+        <div class="tag">03 / Срез</div>
+        <div class="hero"><svg><use href="#ic3" /></svg></div>
+        <div class="name">Пятигранный срез</div>
+        <div class="formula">ромб · 5 слоёв</div>
+        <div class="desc">Пять этапов внутри одного контура: ромб рассечён диагональными зазорами, слои светлеют. Цельный силуэт, а не барчарт.</div>
         <div class="sizes">
-          <div><div class="s64"><svg viewBox="0 0 128 128"><defs><linearGradient id="a3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#a3)"/><rect x="34" y="64" width="14" height="30" rx="7" fill="#4d4d4d"/><rect x="57" y="48" width="14" height="46" rx="7" fill="#9a9a9a"/><rect x="80" y="32" width="14" height="62" rx="7" fill="#fafafa"/></svg></div><span>64</span></div>
-          <div><div class="s32"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><rect x="30" y="62" width="18" height="34" rx="9" fill="#4d4d4d"/><rect x="55" y="44" width="18" height="52" rx="9" fill="#9a9a9a"/><rect x="80" y="26" width="18" height="70" rx="9" fill="#fafafa"/></svg></div><span>32</span></div>
-          <div><div class="s16"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#141414"/><rect x="24" y="60" width="22" height="38" rx="11" fill="#4d4d4d"/><rect x="53" y="40" width="22" height="58" rx="11" fill="#9a9a9a"/><rect x="82" y="20" width="22" height="78" rx="11" fill="#fafafa"/></svg></div><span>16</span></div>
+          <div><div class="s64"><svg><use href="#ic3" /></svg></div><span>64</span></div>
+          <div><div class="s32"><svg><use href="#ic3" /></svg></div><span>32</span></div>
+          <div><div class="s16"><svg><use href="#ic3" /></svg></div><span>16</span></div>
         </div>
       </div>
 
-      <!-- ========== 04 · ВЫРЕЗ ========== -->
+      <!-- 04 -->
       <div class="card">
-        <div class="num">04 / ВЫРЕЗ</div>
-        <div class="hero">
-          <svg viewBox="0 0 128 128">
-            <defs>
-              <linearGradient id="bg4" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232323" />
-                <stop offset="1" stop-color="#0b0b0b" />
-              </linearGradient>
-              <mask id="m4">
-                <rect width="128" height="128" fill="#000" />
-                <rect x="26" y="26" width="76" height="76" rx="14" fill="#fff" />
-                <path d="M50 44 L78 64 L50 84 Z" fill="#000" />
-              </mask>
-            </defs>
-            <rect width="128" height="128" rx="28" fill="url(#bg4)" />
-            <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" stroke-opacity="0.08" />
-            <rect width="128" height="128" rx="28" fill="#fafafa" mask="url(#m4)" />
-          </svg>
-        </div>
-        <div class="name">Вырез</div>
-        <div class="desc">Стрелка вырезана из монолита — виден фон. Самая плотная масса, лучше всех держится в трее.</div>
+        <div class="tag">04 / Грань</div>
+        <div class="hero"><svg><use href="#ic4" /></svg></div>
+        <div class="name">Изометрия</div>
+        <div class="formula">блок · снятая грань</div>
+        <div class="desc">Блок, которому придали форму: три тона, снятая грань открывает внутреннюю структуру. Буквальное прочтение названия.</div>
         <div class="sizes">
-          <div><div class="s64"><svg viewBox="0 0 128 128"><defs><mask id="b4"><rect width="128" height="128" fill="#000"/><rect x="26" y="26" width="76" height="76" rx="14" fill="#fff"/><path d="M50 44L78 64L50 84Z" fill="#000"/></mask></defs><rect width="128" height="128" rx="28" fill="#141414"/><rect width="128" height="128" rx="28" fill="#fafafa" mask="url(#b4)"/></svg></div><span>64</span></div>
-          <div><div class="s32"><svg viewBox="0 0 128 128"><defs><mask id="c4"><rect width="128" height="128" fill="#000"/><rect x="22" y="22" width="84" height="84" rx="16" fill="#fff"/><path d="M46 40L80 64L46 88Z" fill="#000"/></mask></defs><rect width="128" height="128" rx="28" fill="#141414"/><rect width="128" height="128" rx="28" fill="#fafafa" mask="url(#c4)"/></svg></div><span>32</span></div>
-          <div><div class="s16"><svg viewBox="0 0 128 128"><defs><mask id="d4"><rect width="128" height="128" fill="#000"/><rect x="16" y="16" width="96" height="96" rx="18" fill="#fff"/><path d="M42 34L84 64L42 94Z" fill="#000"/></mask></defs><rect width="128" height="128" rx="30" fill="#141414"/><rect width="128" height="128" rx="30" fill="#fafafa" mask="url(#d4)"/></svg></div><span>16</span></div>
+          <div><div class="s64"><svg><use href="#ic4" /></svg></div><span>64</span></div>
+          <div><div class="s32"><svg><use href="#ic4" /></svg></div><span>32</span></div>
+          <div><div class="s16"><svg><use href="#ic4" /></svg></div><span>16</span></div>
         </div>
       </div>
 
-      <!-- ========== 05 · ГОРИЗОНТ ========== -->
+      <!-- 05 -->
       <div class="card">
-        <div class="num">05 / ГОРИЗОНТ</div>
-        <div class="hero">
-          <svg viewBox="0 0 128 128">
-            <defs>
-              <linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232323" />
-                <stop offset="1" stop-color="#0b0b0b" />
-              </linearGradient>
-            </defs>
-            <rect width="128" height="128" rx="28" fill="url(#bg5)" />
-            <rect x="0.5" y="0.5" width="127" height="127" rx="27.5" fill="none" stroke="#fff" stroke-opacity="0.08" />
-            <!-- Три горизонтальные ступени: код выравнивается в результат -->
-            <rect x="28" y="42" width="72" height="11" rx="5.5" fill="#6b6b6b" />
-            <rect x="28" y="60" width="54" height="11" rx="5.5" fill="#a8a8a8" />
-            <rect x="28" y="78" width="36" height="11" rx="5.5" fill="#fafafa" />
-            <rect x="88" y="78" width="12" height="11" rx="5.5" fill="#fafafa" />
-          </svg>
-        </div>
-        <div class="name">Горизонт</div>
-        <div class="desc">Строки сходятся к одной точке справа: текст программы выравнивается в готовый результат.</div>
+        <div class="tag">05 / Стекло</div>
+        <div class="hero"><svg><use href="#ic5" /></svg></div>
+        <div class="name">Графитовое стекло</div>
+        <div class="formula">материал + рельеф</div>
+        <div class="desc">Подложка из матового стекла: диагональный свет, внутренний ободок, тень под знаком. Тот же силуэт, но «дорогой» материал.</div>
         <div class="sizes">
-          <div><div class="s64"><svg viewBox="0 0 128 128"><defs><linearGradient id="a5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#a5)"/><rect x="28" y="42" width="72" height="11" rx="5.5" fill="#6b6b6b"/><rect x="28" y="60" width="54" height="11" rx="5.5" fill="#a8a8a8"/><rect x="28" y="78" width="36" height="11" rx="5.5" fill="#fafafa"/><rect x="88" y="78" width="12" height="11" rx="5.5" fill="#fafafa"/></svg></div><span>64</span></div>
-          <div><div class="s32"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><rect x="24" y="38" width="80" height="14" rx="7" fill="#6b6b6b"/><rect x="24" y="58" width="58" height="14" rx="7" fill="#a8a8a8"/><rect x="24" y="78" width="38" height="14" rx="7" fill="#fafafa"/><rect x="90" y="78" width="14" height="14" rx="7" fill="#fafafa"/></svg></div><span>32</span></div>
-          <div><div class="s16"><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#141414"/><rect x="20" y="34" width="88" height="18" rx="9" fill="#6b6b6b"/><rect x="20" y="56" width="62" height="18" rx="9" fill="#a8a8a8"/><rect x="20" y="78" width="42" height="18" rx="9" fill="#fafafa"/><rect x="90" y="78" width="18" height="18" rx="9" fill="#fafafa"/></svg></div><span>16</span></div>
+          <div><div class="s64"><svg><use href="#ic5" /></svg></div><span>64</span></div>
+          <div><div class="s32"><svg><use href="#ic5" /></svg></div><span>32</span></div>
+          <div><div class="s16"><svg><use href="#ic5" /></svg></div><span>16</span></div>
         </div>
       </div>
     </div>
 
-    <!-- Проверка на светлой панели задач Windows -->
+    <!-- Панель задач Windows -->
     <div class="taskbar">
-      <div><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><path d="M40 42L62 64L40 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 42L92 64L70 86" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg><em>01</em></div>
-      <div><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><path d="M34 38L94 38L64 72Z" fill="#fafafa"/><rect x="58" y="78" width="12" height="18" rx="6" fill="#fafafa"/></svg><em>02</em></div>
-      <div><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><rect x="34" y="64" width="14" height="30" rx="7" fill="#4d4d4d"/><rect x="57" y="48" width="14" height="46" rx="7" fill="#9a9a9a"/><rect x="80" y="32" width="14" height="62" rx="7" fill="#fafafa"/></svg><em>03</em></div>
-      <div><svg viewBox="0 0 128 128"><defs><mask id="e4"><rect width="128" height="128" fill="#000"/><rect x="26" y="26" width="76" height="76" rx="14" fill="#fff"/><path d="M50 44L78 64L50 84Z" fill="#000"/></mask></defs><rect width="128" height="128" rx="28" fill="#141414"/><rect width="128" height="128" rx="28" fill="#fafafa" mask="url(#e4)"/></svg><em>04</em></div>
-      <div><svg viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#141414"/><rect x="28" y="42" width="72" height="11" rx="5.5" fill="#6b6b6b"/><rect x="28" y="60" width="54" height="11" rx="5.5" fill="#a8a8a8"/><rect x="28" y="78" width="36" height="11" rx="5.5" fill="#fafafa"/><rect x="88" y="78" width="12" height="11" rx="5.5" fill="#fafafa"/></svg><em>05</em></div>
+      <div><div class="tb"><svg><use href="#ic1" /></svg></div><em>01</em></div>
+      <div><div class="tb"><svg><use href="#ic2" /></svg></div><em>02</em></div>
+      <div><div class="tb"><svg><use href="#ic3" /></svg></div><em>03</em></div>
+      <div><div class="tb"><svg><use href="#ic4" /></svg></div><em>04</em></div>
+      <div><div class="tb"><svg><use href="#ic5" /></svg></div><em>05</em></div>
     </div>
 
-    <div class="note">
-      Нижний ряд — иконки по 36 px на светлой панели задач Windows.<br>
-      Каждый вариант нарисован отдельно для 16, 32 и 64 px: на малых размерах штрихи толще, детали убраны.
+    <!-- Плоские версии для сайдбара -->
+    <div class="rail-block">
+      <div class="rail-title">Плоский знак в сайдбаре — 20 px рядом со словом «Форма»</div>
+      <div class="rail-row">
+        <div class="rail-item" style="color:#e8e8e8">
+          <div class="rail-mark"><svg><use href="#fl1" /></svg></div>
+          <div class="rail-word">Форма<small>среда компиляции</small></div>
+        </div>
+        <div class="rail-item" style="color:#e8e8e8">
+          <div class="rail-mark"><svg><use href="#fl2" /></svg></div>
+          <div class="rail-word">Форма<small>среда компиляции</small></div>
+        </div>
+        <div class="rail-item" style="color:#e8e8e8">
+          <div class="rail-mark"><svg><use href="#fl3" /></svg></div>
+          <div class="rail-word">Форма<small>среда компиляции</small></div>
+        </div>
+        <div class="rail-item" style="color:#e8e8e8">
+          <div class="rail-mark"><svg><use href="#fl4" /></svg></div>
+          <div class="rail-word">Форма<small>среда компиляции</small></div>
+        </div>
+        <div class="rail-item" style="color:#e8e8e8">
+          <div class="rail-mark"><svg><use href="#fl5" /></svg></div>
+          <div class="rail-word">Форма<small>среда компиляции</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <b>Разделение форматов:</b> слева — объёмная иконка для <code>.exe</code>, панели задач и сплэша; справа — плоский одноцветный знак для сайдбара.<br>
+      <b>Палитра:</b> графит <code>#0b0b0b…2a2a2a</code>, знак <code>#f7f7f7</code>. Зелёный акцент не используется — по разбору он остаётся только в статусах приложения.
     </div>
   </body>
 </html>
