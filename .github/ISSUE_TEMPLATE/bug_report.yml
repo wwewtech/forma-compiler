@@ -1,7 +1,7 @@
 name: Ошибка в приложении
 description: Что-то работает не так, как ожидалось
 title: "[Ошибка]: "
-labels: ["bug"]
+labels: ["ошибка"]
 assignees: []
 body:
   - type: markdown
