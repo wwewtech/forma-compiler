@@ -52,7 +52,8 @@
     "test:rewrite": "node scripts/verify-rewrite.mjs",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "icon": "tauri icon src-tauri/app-icon.png -o src-tauri/icons"
+    "icon": "tauri icon src-tauri/app-icon.png -o src-tauri/icons",
+    "icons:make": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
