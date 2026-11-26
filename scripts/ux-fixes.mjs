@@ -166,9 +166,11 @@ check('Раскладка переключателя не прыгает при 
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
 
-// 9. Логотип в сайдбаре.
+// 9. В сайдбаре осталось только название, без логотипа.
 const logoInRail = await page.locator('.desktop-rail .rail-logo').count();
-check('Логотип находится в боковой панели', logoInRail === 1);
+const nameInRail = await page.locator('.desktop-rail .rail-name').count();
+check('В боковой панели название без логотипа', logoInRail === 0 && nameInRail === 1,
+  `логотипов ${logoInRail}, названий ${nameInRail}`);
 
 check('Нет ошибок JavaScript', errors.length === 0, errors.slice(0, 2).join(' | '));
 

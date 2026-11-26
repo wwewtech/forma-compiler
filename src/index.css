@@ -777,14 +777,7 @@
   flex: none;
 }
 
-.rail-logo {
-  width: 19px;
-  height: 19px;
-  flex: none;
-  object-fit: contain;
-  /* Иконка приложения уже со своей подложкой, поэтому знак не перекрашиваем. */
-  image-rendering: -webkit-optimize-contrast;
-}
+
 
 .rail-name {
   font-size: 13.5px;
