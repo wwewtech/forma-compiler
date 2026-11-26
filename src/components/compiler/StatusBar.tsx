@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, Circle, Code2, GitBranch } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { CompilationOutput } from '../../compiler';
 import { CompilerPhase } from '../CompilerWorkbench';
 
@@ -9,8 +9,6 @@ interface StatusBarProps {
   onPhaseChange: (phase: CompilerPhase) => void;
   caret: { line: number; column: number };
   lineCount: number;
-  onOpenSettings: () => void;
-  onRun: () => void;
 }
 
 const PHASE_LABELS: Record<CompilerPhase, string> = {
@@ -22,9 +20,11 @@ const PHASE_LABELS: Record<CompilerPhase, string> = {
 };
 
 /**
- * Bottom bar in the style of a code editor: the compilation state on the left,
- * caret position and shortcuts on the right. State is colour-coded — green when
- * everything passed, red with a count when something failed.
+ * Bottom bar in the style of a code editor.
+ *
+ * This bar reports state only; it does not repeat actions that already exist in
+ * the title bar. The one exception is the error counter, which doubles as a
+ * shortcut to the failing stage — that is navigation, not a duplicate command.
  */
 export const StatusBar: React.FC<StatusBarProps> = ({
   compilation,
@@ -32,8 +32,6 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   onPhaseChange,
   caret,
   lineCount,
-  onOpenSettings,
-  onRun,
 }) => {
   const errors = compilation.allErrors.length;
   const ok = errors === 0;
@@ -73,25 +71,18 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           {PHASE_LABELS[activePhase]}
         </span>
 
-        <button type="button" className="ide-statusbar-item" onClick={onRun} title="Запустить программу">
-          <GitBranch size={12} />
+        <span className="ide-statusbar-item" title="Шагов выполнено при последнем запуске">
           {steps > 0 ? `${steps} шагов` : 'не запускалась'}
-        </button>
+        </span>
       </div>
 
       <div className="ide-statusbar-group">
         <span className="ide-statusbar-item" title="Позиция курсора">
-          <Code2 size={12} />
           Стр {caret.line}, Стлб {caret.column}
         </span>
         <span className="ide-statusbar-item">{lineCount} строк</span>
-        <span className="ide-statusbar-item" title="Символов в файле">
-          {compilation.lexer.tokens.length} лексем
-        </span>
-        <button type="button" className="ide-statusbar-item" onClick={onOpenSettings} title="Настройки · Ctrl+,">
-          <Circle size={3} fill="currentColor" />
-          <kbd>Ctrl</kbd><kbd>,</kbd>
-        </button>
+        <span className="ide-statusbar-item">{compilation.lexer.tokens.length} лексем</span>
+
       </div>
     </footer>
   );

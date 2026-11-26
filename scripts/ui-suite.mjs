@@ -360,27 +360,28 @@ await page.locator('.app-header').getByRole('button', { name: 'Меню' }).clic
 await page.waitForTimeout(300);
 check('Меню открывается', (await page.locator('.app-menu-popup').count()) === 1);
 const menuCount = await page.locator('.app-menu-popup button').count();
-check('В меню восемь пунктов', menuCount === 8, String(menuCount));
+check('В меню пять пунктов', menuCount === 5, String(menuCount));
+check('Тема не дублируется в меню',
+  (await page.locator('.app-menu-theme').count()) === 0);
+check('Настройки открываются из меню',
+  (await page.locator('.app-menu-popup').getByRole('menuitem', { name: /Настройки/ }).count()) === 1);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
 
+// Тема переключается в окне настроек — единственном месте, где она живёт.
+await page.keyboard.press('Control+,');
+await page.waitForTimeout(500);
 const themeLayout = await page.evaluate(() => {
-  const items = [...document.querySelectorAll('.app-menu-theme button')];
-  return items.map((btn) => {
-    const label = btn.querySelector('span');
-    const check = btn.querySelector('.theme-check');
-    return {
-      labelLeft: Math.round(label.getBoundingClientRect().left),
-      checkLeft: Math.round(check.getBoundingClientRect().left),
-      opacity: getComputedStyle(check).opacity,
-      checked: btn.getAttribute('aria-checked'),
-    };
-  });
+  const items = [...document.querySelectorAll('.theme-switch button')];
+  return items.map((btn) => ({
+    labelLeft: Math.round(btn.getBoundingClientRect().left),
+    checked: btn.getAttribute('aria-checked'),
+  }));
 });
-check('Пункты темы выровнены', themeLayout[0].labelLeft === themeLayout[1].labelLeft,
-  JSON.stringify(themeLayout.map((t) => t.labelLeft)));
-check('Галочка на активной теме', themeLayout.some((t) => t.checked === 'true' && t.opacity === '1'));
-check('Галочка не сдвигает текст', themeLayout[0].checkLeft === themeLayout[1].checkLeft);
+check('Тема в настройках: два варианта', themeLayout.length === 2, String(themeLayout.length));
+check('Один из вариантов отмечен', themeLayout.some((t) => t.checked === 'true'));
 
-await page.getByRole('menuitemradio', { name: /Тёмная/ }).click();
+await page.locator('.theme-switch button', { hasText: /Тёмная/ }).click();
 await page.waitForTimeout(400);
 const darkState = await page.evaluate(() => ({
   dark: document.documentElement.classList.contains('dark'),
@@ -390,18 +391,13 @@ const darkState = await page.evaluate(() => ({
 check('Тёмная тема включается', darkState.dark && darkState.scheme === 'dark', JSON.stringify(darkState));
 check('Фон тёмный', darkState.bodyBg === 'rgb(17, 17, 17)', darkState.bodyBg);
 
-const darkLayout = await page.evaluate(() => [...document.querySelectorAll('.app-menu-theme button')]
-  .map((btn) => Math.round(btn.querySelector('span').getBoundingClientRect().left)));
-check('Раскладка меню не прыгает', JSON.stringify(darkLayout) === JSON.stringify(themeLayout.map((t) => t.labelLeft)),
-  JSON.stringify(darkLayout));
-
-await page.getByRole('menuitemradio', { name: /Светлая/ }).click();
+await page.locator('.theme-switch button', { hasText: /Светлая/ }).click();
 await page.waitForTimeout(300);
 check('Светлая тема возвращается', (await page.evaluate(() => document.documentElement.classList.contains('dark'))) === false);
 
 await page.keyboard.press('Escape');
-await page.waitForTimeout(250);
-check('Меню закрывается по Escape', (await page.locator('.app-menu-popup').count()) === 0);
+await page.waitForTimeout(300);
+check('Окно настроек закрывается по Escape', (await page.locator('dialog.app-dialog[open]').count()) === 0);
 
 // ==================== 10. Доступность ====================
 console.log('\n== Доступность ==');
@@ -489,7 +485,7 @@ check('Кнопка копирования активна после запус�
 // Открытие настроек из меню.
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
 await page.waitForTimeout(200);
-await page.getByRole('menuitem', { name: /Настройки редактора/ }).click();
+await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
 await page.waitForTimeout(400);
 check('Настройки открываются из меню', (await page.locator('dialog.app-dialog[open]').count()) === 1);
 await page.locator('.settings-dialog input[type="range"]').fill('18');
@@ -511,7 +507,7 @@ await page.waitForTimeout(400);
 // Переключение тумблера в настройках.
 await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
 await page.waitForTimeout(200);
-await page.getByRole('menuitem', { name: /Настройки редактора/ }).click();
+await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
 await page.waitForTimeout(400);
 const gutterBefore = await page.locator('.line-number-gutter').count();
 await page.locator('.switch-control').first().click();

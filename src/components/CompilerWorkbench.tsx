@@ -234,8 +234,6 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
             onPhaseChange={onPhaseChange}
             caret={caret}
             lineCount={sourceCode.split('\n').length}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onRun={onRun}
           />
         </div>
       </div>

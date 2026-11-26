@@ -58,12 +58,14 @@ const caret = await page.locator('.code-editor').evaluate((el) => ({
 check('Переход к строке из списка проблем', caret.focused && caret.offset > 0, `курсор на позиции ${caret.offset}`);
 
 // 6. Theme switch lives in the header menu and persists across reload.
-await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click();
-await page.getByRole('menuitemradio', { name: /Тёмная/ }).click();
+await page.keyboard.press('Control+,');
+await page.waitForTimeout(500);
+await page.locator('.theme-switch button', { hasText: /Тёмная/ }).click();
 await page.waitForTimeout(300);
 const isDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
 check('Тёмная тема включается', isDark);
 await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForSelector('.code-editor');
 const stillDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
@@ -90,7 +92,7 @@ const newSource = await page.locator('.code-editor').inputValue();
 check('Кнопка «Новая программа» создаёт шаблон', newSource.includes('Ваша программа'), newSource.split('\n')[3]);
 
 // 10. Settings dialog opens and changes font size.
-await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click(); await page.getByRole('menuitem', { name: /Настройки редактора/ }).click();
+await page.locator('.app-header').getByRole('button', { name: 'Меню' }).click(); await page.getByRole('menuitem', { name: /Настройки и горячие клавиши/ }).click();
 await page.waitForTimeout(300);
 const dialogVisible = await page.locator('dialog.app-dialog[open]').isVisible();
 check('Окно настроек открывается', dialogVisible);
