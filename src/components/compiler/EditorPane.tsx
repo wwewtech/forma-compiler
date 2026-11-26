@@ -67,8 +67,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   // The line the caret sits on gets the same highlight as an IDE's current line.
   const activeLine = focusedLine ?? caret.line;
 
+  // Пока есть ошибки — показываем их; когда программа снова стала корректной,
+  // возвращаемся к выводу, иначе результат выполнения остаётся скрытым.
   useEffect(() => {
-    if (allErrors.length > 0) setConsoleTab('problems');
+    setConsoleTab(allErrors.length > 0 ? 'problems' : 'output');
   }, [allErrors.length]);
 
   useEffect(() => {

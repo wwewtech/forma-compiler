@@ -18,6 +18,7 @@
     "audit:theme": "node scripts/theme-sync.mjs",
     "test:ux": "node scripts/ux-fixes.mjs",
     "test:ide": "node scripts/ide-features.mjs",
+    "test:ui": "node scripts/ui-suite.mjs",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "icon": "tauri icon src-tauri/app-icon.png -o src-tauri/icons"
