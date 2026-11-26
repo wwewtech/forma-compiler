@@ -17,6 +17,7 @@
     "audit:code-colors": "node scripts/code-colors.mjs",
     "audit:theme": "node scripts/theme-sync.mjs",
     "test:ux": "node scripts/ux-fixes.mjs",
+    "test:ide": "node scripts/ide-features.mjs",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "icon": "tauri icon src-tauri/app-icon.png -o src-tauri/icons"
