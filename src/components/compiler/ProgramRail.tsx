@@ -71,7 +71,6 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
   const railBody = (
     <div className="rail-body">
       <div className="rail-brand">
-        <img src="app-icon.png" alt="" className="rail-logo" aria-hidden="true" />
         <span className="rail-name">Форма</span>
       </div>
 

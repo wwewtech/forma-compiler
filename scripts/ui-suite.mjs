@@ -61,7 +61,7 @@ check('Кнопка сброса есть', (await page.locator('.app-header').g
 
 // ==================== 3. Боковая панель ====================
 console.log('\n== Боковая панель ==');
-check('Логотип в сайдбаре', (await page.locator('.desktop-rail .rail-logo').count()) === 1);
+check('В сайдбаре только название без логотипа', (await page.locator('.desktop-rail .rail-logo').count()) === 0 && (await page.locator('.desktop-rail .rail-name').count()) === 1);
 check('Название «Форма» в сайдбаре', (await page.locator('.rail-name').innerText()) === 'Форма');
 check('Версия убрана', (await page.locator('.rail-version').count()) === 0);
 check('Поиск на месте', (await page.locator('.rail-search input').count()) === 1);

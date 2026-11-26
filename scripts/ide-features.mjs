@@ -79,17 +79,19 @@ check('Tab делает отступ у выделённого блока',
 const readout = await page.locator('.editor-caret-readout').innerText();
 check('Показана позиция каретки', /Строка \d+, столбец \d+/.test(readout), readout);
 
-// Логотип только в сайдбаре.
+// Логотипа нет ни в шапке, ни в сайдбаре: остаётся только название.
 const logo = await page.evaluate(() => ({
   headerLogo: document.querySelectorAll('.app-header .app-logo, .app-header .app-brand').length,
   headerText: (document.querySelector('.app-header')?.textContent ?? '').trim(),
   rail: document.querySelectorAll('.desktop-rail .rail-logo').length,
+  railName: document.querySelectorAll('.desktop-rail .rail-name').length,
   version: Boolean(document.querySelectorAll('.rail-version').length),
 }));
 check('В шапке нет логотипа и названия «Форма»',
   logo.headerLogo === 0 && !logo.headerText.includes('Форма'),
   `логотип: ${logo.headerLogo}, текст шапки: «${logo.headerText.slice(0, 30)}»`);
-check('Логотип только в сайдбаре', logo.rail === 1);
+check('В сайдбаре нет логотипа, только название', logo.rail === 0 && logo.railName === 1,
+  `логотипов ${logo.rail}, названий ${logo.railName}`);
 check('Версия 1.0 убрана', logo.version === false);
 
 check('Нет ошибок JavaScript', errors.length === 0, errors.slice(0, 2).join(' | '));
