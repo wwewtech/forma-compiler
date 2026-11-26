@@ -1,0 +1,252 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Clipboard } from 'lucide-react';
+import { SplitPane } from '@/components/ui/split-pane';
+import { AppSettings } from '@/lib/app-utils';
+import { CompilerError, InterpreterResult } from '../../compiler';
+import { HighlightKind, tokenizeForHighlight } from './syntaxHighlight';
+
+interface EditorPaneProps {
+  sourceCode: string;
+  onSourceCodeChange: (code: string) => void;
+  inputText: string;
+  onInputTextChange: (val: string) => void;
+  presetTitle: string;
+  allErrors: CompilerError[];
+  interpreter: InterpreterResult | null;
+  onRun: () => void;
+  focusedLine: number | null;
+  onFocusLine: (line: number) => void;
+  onCopyOutput: () => void;
+  settings: AppSettings;
+  lastRunAt: Date | null;
+}
+
+const SPAN_CLASS: Record<HighlightKind, string> = {
+  keyword: 'syntax-keyword',
+  type: 'syntax-type',
+  bool: 'syntax-bool',
+  number: 'syntax-number',
+  comment: 'syntax-comment',
+  operator: 'syntax-operator',
+  identifier: 'syntax-identifier',
+  plain: 'syntax-plain',
+};
+
+const LINE_HEIGHT_RATIO = 1.8;
+
+export const EditorPane: React.FC<EditorPaneProps> = ({
+  sourceCode,
+  onSourceCodeChange,
+  inputText,
+  onInputTextChange,
+  allErrors,
+  interpreter,
+  onRun,
+  focusedLine,
+  onFocusLine,
+  onCopyOutput,
+  settings,
+  lastRunAt,
+}) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [consoleTab, setConsoleTab] = useState<'output' | 'problems'>('output');
+
+  const lines = useMemo(() => sourceCode.split('\n'), [sourceCode]);
+  const lineHeight = Math.round(settings.fontSize * LINE_HEIGHT_RATIO);
+  const displayRows = Math.max(lines.length + 2, 20);
+  const errorLines = useMemo(
+    () => new Set(allErrors.filter((error) => error.line > 0).map((error) => error.line)),
+    [allErrors],
+  );
+  const spans = useMemo(() => tokenizeForHighlight(sourceCode), [sourceCode]);
+  const hasOutput = Boolean(interpreter && interpreter.output.length > 0);
+
+  useEffect(() => {
+    if (allErrors.length > 0) setConsoleTab('problems');
+  }, [allErrors.length]);
+
+  useEffect(() => {
+    if (!focusedLine || focusedLine < 1) return;
+    scrollRef.current?.scrollTo({ top: Math.max(0, (focusedLine - 4) * lineHeight), behavior: 'smooth' });
+  }, [focusedLine, lineHeight]);
+
+  const jumpToLine = (line: number) => {
+    onFocusLine(line);
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    let offset = 0;
+    for (let i = 0; i < Math.min(line - 1, lines.length); i++) offset += lines[i].length + 1;
+    textarea.focus();
+    textarea.setSelectionRange(offset, offset);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+      event.preventDefault();
+      onRun();
+      return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const target = event.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      onSourceCodeChange(`${sourceCode.slice(0, start)}  ${sourceCode.slice(end)}`);
+      requestAnimationFrame(() => {
+        target.selectionStart = start + 2;
+        target.selectionEnd = start + 2;
+      });
+    }
+  };
+
+  const gutterWidth = Math.max(44, 16 + String(displayRows).length * 8);
+
+  const editor = (
+    <div
+      ref={scrollRef}
+      className={`code-scroll ${settings.wordWrap ? 'is-wrapped' : ''}`}
+      style={{
+        '--editor-font-size': `${settings.fontSize}px`,
+        '--editor-line-height': `${lineHeight}px`,
+        '--gutter-width': `${gutterWidth}px`,
+      } as React.CSSProperties}
+    >
+      <div className="code-inner">
+        {settings.lineNumbers && (
+          <div aria-hidden="true" className="line-number-gutter">
+            {Array.from({ length: displayRows }, (_, index) => {
+              const line = index + 1;
+              return (
+                <div key={line} className={`${errorLines.has(line) ? 'has-error' : ''} ${focusedLine === line ? 'is-focused' : ''}`}>
+                  {line}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <div className="code-layer">
+          {(errorLines.size > 0 || focusedLine !== null) && (
+            <div aria-hidden="true" className="line-highlights">
+              {Array.from({ length: displayRows }, (_, index) => {
+                const line = index + 1;
+                return <div key={line} className={errorLines.has(line) ? 'has-error' : focusedLine === line ? 'is-focused' : ''} />;
+              })}
+            </div>
+          )}
+          <pre aria-hidden="true" className="code-highlight">
+            {spans.map((span, index) => <span key={index} className={SPAN_CLASS[span.kind]}>{span.text}</span>)}
+            {'\n'}
+          </pre>
+          <textarea
+            ref={textareaRef}
+            aria-label="Исходный код программы"
+            value={sourceCode}
+            onChange={(event) => onSourceCodeChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            rows={displayRows}
+            wrap={settings.wordWrap ? 'soft' : 'off'}
+            className="code-editor"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const outputPane = (
+    <section className="console" aria-label="Результат выполнения">
+      <div className="console-head">
+        <div className="console-tabs" role="tablist" aria-label="Результат">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={consoleTab === 'output'}
+            className={consoleTab === 'output' ? 'is-active' : ''}
+            onClick={() => setConsoleTab('output')}
+          >
+            Вывод
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={consoleTab === 'problems'}
+            className={consoleTab === 'problems' ? 'is-active' : ''}
+            onClick={() => setConsoleTab('problems')}
+          >
+            Ошибки{allErrors.length > 0 ? ` · ${allErrors.length}` : ''}
+          </button>
+        </div>
+        <div className="console-tail">
+          {lastRunAt && <span className="console-dot" title="Программа запускалась" />}
+          <button type="button" className="icon-button" onClick={onCopyOutput} disabled={!hasOutput} aria-label="Копировать вывод">
+            <Clipboard size={13} />
+          </button>
+        </div>
+      </div>
+
+      <div className="console-body" role="tabpanel">
+        {consoleTab === 'problems' ? (
+          allErrors.length > 0 ? (
+            <div className="problem-list">
+              {allErrors.map((error, index) => (
+                <button type="button" key={`${error.code}-${index}`} onClick={() => error.line > 0 && jumpToLine(error.line)} className="problem-row">
+                  <AlertCircle size={13} />
+                  <span className="problem-code">{error.code}</span>
+                  <span className="problem-message">{error.message}</span>
+                  {error.line > 0 && <span className="problem-line">{error.line}</span>}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="console-note"><CheckCircle2 size={13} /> Ошибок нет</p>
+          )
+        ) : hasOutput ? (
+          <div className="output-list">
+            {interpreter!.output.map((value, index) => (
+              <div key={index} className="output-row">{value}</div>
+            ))}
+          </div>
+        ) : (
+          <p className="console-note">
+            {allErrors.length > 0 ? 'Выполнение остановлено' : interpreter ? 'Без вывода' : 'Здесь появится результат'}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+
+  const lowerDeck = (
+    <div className="editor-deck">
+      <div className="input-bar">
+        <label htmlFor="read-inputs">Ввод</label>
+        <input
+          id="read-inputs"
+          type="text"
+          value={inputText}
+          onChange={(event) => onInputTextChange(event.target.value)}
+          onKeyDown={(event) => { if (event.key === 'Enter') onRun(); }}
+          placeholder="значения через пробел"
+          autoComplete="off"
+        />
+      </div>
+      {outputPane}
+    </div>
+  );
+
+  return (
+    <section aria-label="Редактор и консоль" className="editor-pane">
+      <SplitPane
+        start={editor}
+        end={lowerDeck}
+        anchor="end"
+        initialSize={188}
+        minSize={132}
+        maxSize={420}
+        label="Изменить высоту панели результата"
+      />
+    </section>
+  );
+};
