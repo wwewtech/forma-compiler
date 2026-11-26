@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <rect width="1200" height="300" fill="#ffffff"/>
+  <g stroke="#0d0d0d" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.14">
+    <path d="M0 90h1200M0 150h1200M0 210h1200"/>
+  </g>
+  <g transform="translate(84 106)">
+    <rect width="88" height="88" rx="20" fill="none" stroke="#0d0d0d" stroke-width="5"/>
+    <path d="M24 30h40M24 44h25M24 58h14" stroke="#0d0d0d" stroke-width="6" stroke-linecap="round"/>
+    <path d="m52 56 6 6 12-12" stroke="#0d0d0d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="204" y="144" fill="#0d0d0d" font-family="Inter, Segoe UI, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.6">Форма</text>
+  <text x="204" y="184" fill="#5c5c5c" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="400">среда компиляции модельного языка</text>
+  <g font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#0d0d0d">
+    <g stroke="#9a9a9a" stroke-width="1.5">
+      <rect x="204" y="212" width="118" height="38" rx="8" fill="none"/>
+      <rect x="334" y="212" width="122" height="38" rx="8" fill="none"/>
+      <rect x="468" y="212" width="128" height="38" rx="8" fill="none"/>
+      <rect x="608" y="212" width="112" height="38" rx="8" fill="none"/>
+      <rect x="732" y="212" width="148" height="38" rx="8" fill="none"/>
+    </g>
+    <text x="232" y="237">Лексер</text>
+    <text x="358" y="237">Синтаксис</text>
+    <text x="490" y="237">Семантика</text>
+    <text x="628" y="237">ПОЛИЗ</text>
+    <text x="754" y="237">Выполнение</text>
+  </g>
+  <g fill="#e5e5e5">
+    <rect x="916" y="72" width="200" height="16" rx="8"/>
+    <rect x="916" y="104" width="152" height="12" rx="6"/>
+    <rect x="916" y="130" width="176" height="12" rx="6"/>
+    <rect x="916" y="156" width="120" height="12" rx="6"/>
+    <rect x="916" y="182" width="164" height="12" rx="6"/>
+    <rect x="916" y="208" width="96" height="12" rx="6"/>
+  </g>
+</svg>

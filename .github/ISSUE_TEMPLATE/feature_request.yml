@@ -1,0 +1,57 @@
+name: Предложение
+description: Идея, как сделать приложение лучше
+title: "[Идея]: "
+labels: ["enhancement"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за идею. Опишите задачу, а не готовое решение — так проще найти лучший вариант.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу это решает
+      description: Что сейчас неудобно или чего не хватает
+      placeholder: При работе с длинными программами неудобно искать нужный этап
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Предлагаемое решение
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Какие ещё варианты вы рассматривали
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      options:
+        - Компилятор
+        - Редактор кода
+        - Интерфейс и навигация
+        - Таблицы этапов
+        - Настольное приложение
+        - Документация
+        - Другое
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверка
+      options:
+        - label: Я поискал похожие предложения среди существующих issue
+          required: true
