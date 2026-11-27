@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Акцидентный шрифт для названия продукта: Izhitsa — старинная кириллица. */
+@font-face {
+  font-family: 'Izhitsa';
+  src: url('/fonts/izhitsa.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -780,10 +788,14 @@
 
 
 .rail-name {
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  /* Izhitsa выше и шире Inter, поэтому кегль и трекинг подобраны отдельно. */
+  font-family: 'Izhitsa', var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
   color: var(--ink);
+  transform: translateY(-0.5px);
 }
 
 .rail-version {
