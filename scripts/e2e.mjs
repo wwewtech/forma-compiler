@@ -96,6 +96,9 @@ await page.locator('.app-header').getByRole('button', { name: 'Меню' }).clic
 await page.waitForTimeout(300);
 const dialogVisible = await page.locator('dialog.app-dialog[open]').isVisible();
 check('Окно настроек открывается', dialogVisible);
+// Ползунок размера шрифта находится в разделе «Редактор».
+await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
+await page.waitForTimeout(300);
 await page.locator('.settings-dialog input[type="range"]').fill('18');
 await page.waitForTimeout(200);
 const fontSize = await page.locator('.code-editor').evaluate((el) => getComputedStyle(el).fontSize);
