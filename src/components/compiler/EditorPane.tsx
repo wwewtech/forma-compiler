@@ -99,6 +99,9 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     const next = { line: before.length, column: (before.at(-1)?.length ?? 0) + 1 };
     setCaret(next);
     onCaretChange?.(next);
+    // Каретка в редакторе важнее выбора строки в таблице: как только человек
+    // вернулся в код, подсветка должна идти за курсором, а не залипать.
+    onFocusLine(null);
   };
 
   const jumpToLine = (line: number) => {

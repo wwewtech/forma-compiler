@@ -101,6 +101,9 @@ jobs:
       - name: Подписи переноса строки
         run: node scripts/verify-newline-label.mjs
 
+      - name: Подсветка строки следует за курсором
+        run: node scripts/verify-highlight.mjs
+
       - name: Аудит вёрстки
         run: node scripts/audit.mjs
 
