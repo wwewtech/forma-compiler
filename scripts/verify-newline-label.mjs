@@ -22,6 +22,9 @@ const check = (name, ok, detail = '') => {
 // --- Лексер: поток лексем ---
 await page.locator('.stage-tab', { hasText: /Лексер/ }).click();
 await page.waitForTimeout(500);
+// Пустое состояние: таблиц нет, пока не запустили программу.
+await page.keyboard.press('Control+Enter');
+await page.waitForTimeout(900);
 
 // Фильтр TL — там живут разделители
 await page.locator('.chip-row button', { hasText: 'TL' }).click();
@@ -81,7 +84,7 @@ await page.locator('.stage-tab', { hasText: /Синтаксис/ }).click();
 await page.waitForTimeout(400);
 await page.locator('.segmented-tabs button', { hasText: 'Дерево' }).click();
 await page.waitForTimeout(300);
-await page.locator('.toolbar-controls .text-button', { hasText: 'Развернуть' }).click();
+await page.locator('.tree-tools .text-button', { hasText: 'Развернуть' }).click();
 await page.waitForTimeout(700);
 
 const tree = await page.evaluate(() => {
