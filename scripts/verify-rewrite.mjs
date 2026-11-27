@@ -77,29 +77,28 @@ for (const [stage, label, subTab] of [['Лексер', 'лексера', null], 
     `${t.lastRight} / ${t.scrollRight} (поле ${t.scrollRight - t.lastRight}px)`);
 }
 
-// ── 3. Дерево разбора ──
+// ── 3. Дерево разбора как граф ──
 await page.locator('.stage-tab', { hasText: /Синтаксис/ }).click();
 await page.waitForTimeout(500);
 const tree = await page.evaluate(() => ({
-  rows: document.querySelectorAll('.tree-row').length,
-  branches: document.querySelectorAll('.tree-branch').length,
-  terminals: document.querySelectorAll('.tree-name.is-terminal').length,
-  nonterminals: document.querySelectorAll('.tree-name.is-nonterminal').length,
+  rows: document.querySelectorAll('.graph-node').length,
+  branches: document.querySelectorAll('.graph-wires path').length,
+  terminals: document.querySelectorAll('.graph-node.is-terminal').length,
+  nonterminals: document.querySelectorAll('.graph-node.is-rule').length,
 }));
 check('Дерево разбора построено', tree.rows > 5, `${tree.rows} узлов`);
-check('У дерева есть соединительные линии', tree.branches > 3, `${tree.branches}`);
+check('У графа есть связи между узлами', tree.branches > 3, `${tree.branches}`);
 check('Терминалы и правила различаются', tree.terminals > 0 && tree.nonterminals > 0,
   `${tree.terminals}/${tree.nonterminals}`);
 
-const indent = await page.evaluate(() => {
-  const names = [...document.querySelectorAll('.tree-row-main')];
-  const lefts = names.slice(0, 12).map((row) => {
-    const name = row.querySelector('.tree-name');
-    return name ? Math.round(name.getBoundingClientRect().left) : 0;
-  });
-  return new Set(lefts.filter(Boolean)).size;
+// Ветвление: узлы стоят не по одной вертикали, а разбросаны влево и вправо.
+const spread = await page.evaluate(() => {
+  const nodes = [...document.querySelectorAll('.graph-node')];
+  const lefts = nodes.map((n) => Math.round(n.getBoundingClientRect().left));
+  return { unique: new Set(lefts).size, min: Math.min(...lefts), max: Math.max(...lefts) };
 });
-check('Уровни дерева смещены', indent > 2, `${indent} разных отступов`);
+check('Граф ветвится по горизонтали', spread.unique > 5 && spread.max - spread.min > 200,
+  `${spread.unique} позиций, размах ${spread.max - spread.min}px`);
 
 // ── 4. Статусбар ──
 const status = await page.evaluate(() => {
@@ -144,16 +143,23 @@ const dialog = await page.evaluate(() => {
     centerY: Math.round(r.top + r.height / 2),
     windowX: Math.round(window.innerWidth / 2),
     windowY: Math.round(window.innerHeight / 2),
-    shortcuts: d.querySelectorAll('.shortcut-row').length,
-    hasPreview: !!d.querySelector('.settings-preview'),
+    shortcuts: d.querySelectorAll('.shortcut-line').length,
+    hasPreview: !!d.querySelector('.settings-preview, .settings-slider'),
   };
 });
 check('Настройки открываются', dialog !== null);
 check('Окно настроек по центру', dialog && Math.abs(dialog.centerX - dialog.windowX) <= 4 && Math.abs(dialog.centerY - dialog.windowY) <= 6,
   `${dialog?.centerX},${dialog?.centerY} vs ${dialog?.windowX},${dialog?.windowY}`);
 check('Окно настроек широкое', dialog && dialog.width >= 680, `${dialog?.width}px`);
-check('В настройках есть горячие клавиши', dialog && dialog.shortcuts >= 6, `${dialog?.shortcuts}`);
-check('Есть предпросмотр шрифта', dialog && dialog.hasPreview);
+check('В настройках есть раздел горячих клавиш', dialog && (await page.locator('.settings-nav-item', { hasText: 'Клавиши' }).count()) === 1);
+// Содержимое разделов переключается: клавиши и шрифт живут на своих панелях.
+await page.locator('.settings-nav-item', { hasText: 'Клавиши' }).click();
+await page.waitForTimeout(300);
+check('Горячие клавиши отображаются', (await page.locator('.shortcut-line').count()) >= 6,
+  `${await page.locator('.shortcut-line').count()} шт.`);
+await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
+await page.waitForTimeout(300);
+check('Есть ползунок размера шрифта', (await page.locator('.settings-slider input[type="range"]').count()) === 1);
 
 await page.keyboard.press('Escape');
 await page.waitForTimeout(300);

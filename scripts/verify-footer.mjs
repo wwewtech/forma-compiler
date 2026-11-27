@@ -117,7 +117,10 @@ check('Футер не даёт горизонтального переполн�
 await page.setViewportSize({ width: 1600, height: 1000 });
 await page.waitForTimeout(300);
 await page.keyboard.press('Control+,');
-await page.waitForTimeout(500);
+await page.waitForTimeout(600);
+// Тумблер строки этапов находится в разделе «Оформление».
+await page.locator('.settings-nav-item', { hasText: 'Оформление' }).click();
+await page.waitForTimeout(300);
 const toggle = page.locator('.switch-control[aria-label="Строка состояния этапов"]');
 await toggle.click();
 await page.waitForTimeout(400);

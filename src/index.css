@@ -529,7 +529,10 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 60;
-  width: 240px;
+  /* Ширина по содержимому: пункт с длинной подписью и хоткеем не переносится. */
+  width: max-content;
+  min-width: 260px;
+  max-width: 340px;
   padding: 4px;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -552,13 +555,15 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 30px;
+  min-height: 30px;
   padding: 0 8px;
   border-radius: 4px;
   font-size: 13px;
   color: var(--ink-soft);
   text-align: left;
   cursor: pointer;
+  /* Одна строка всегда: подпись не рвётся, хоткей уходит вправо. */
+  white-space: nowrap;
   transition: background-color 100ms ease-out, color 100ms ease-out;
 }
 
@@ -578,9 +583,17 @@
 
 .app-menu-popup button kbd {
   margin-left: auto;
+  flex: none;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.app-menu-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .app-menu-separator {
@@ -1439,6 +1452,16 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* Представление этапа: flex-колонка, чтобы таблица прокручивалась внутри,
+   а не растягивала контейнер на всю высоту содержимого. */
+.subview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -2414,53 +2437,146 @@ dialog.app-dialog[open] {
   background: var(--surface-raised);
 }
 
-/* Сетка настроек: две колонки, блок горячих клавиш на всю ширину. */
+/* Настройки как в VS Code: список разделов слева, один раздел справа. */
 
-/*
- * Две колонки фиксированной ширины: левая для переключателей,
- * правая для шрифта и поведения. Внутри строки — всегда одна линия,
- * подпись слева, управление справа.
- */
-.settings-grid {
+.settings-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px 24px;
-  align-items: start;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 0;
+  min-height: 380px;
 }
 
-/* Каждый блок — карточка, чтобы границы были видны. */
-.settings-block {
-  padding: 14px 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-}
-
-.settings-block {
+.settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
+  gap: 1px;
+  padding: 4px 10px 4px 0;
+  border-right: 1px solid var(--line);
 }
 
-.settings-block-wide {
-  grid-column: 1 / -1;
-}
-
-.settings-block h3 {
+.settings-nav-item {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 9px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
   color: var(--text-muted);
-  text-transform: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms ease-out, color 110ms ease-out;
 }
 
-.settings-block h3 svg {
+.settings-nav-item svg {
+  flex: none;
   color: var(--text-faint);
 }
 
+.settings-nav-item:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.settings-nav-item.is-active {
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.settings-nav-item.is-active svg {
+  color: var(--ink);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 4px 22px;
+  min-width: 0;
+}
+
+/* Ползунок и его значение стоят в строке. */
+.settings-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.settings-slider input[type="range"] {
+  width: 150px;
+}
+
+.settings-slider output {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  min-width: 22px;
+  text-align: right;
+}
+
+/* Горячие клавиши: список в одну линию каждая. */
+.settings-shortcuts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shortcut-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 30px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcut-line:last-child {
+  border-bottom: 0;
+}
+
+.shortcut-line > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Сведения: ключ-значение в одну линию. */
+.settings-about {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.settings-about > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 30px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.settings-about > div:last-child {
+  border-bottom: 0;
+}
+
+.settings-about dt {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.settings-about dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
 .settings-row {
   display: flex;
   align-items: center;
@@ -2526,9 +2642,10 @@ dialog.app-dialog[open] {
   color: var(--ink);
 }
 
+/* Выбранная тема видна по фону и цвету текста — галочка не нужна. */
 .theme-switch button.is-active {
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
   font-weight: 500;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
@@ -2592,40 +2709,43 @@ dialog.app-dialog[open] {
 
 /* Переключатель */
 
+/*
+ * Переключатель без обводки: выключенный — серый желобок и серый кружок,
+ * включённый — тёмный желобок и светлый кружок.
+ */
 .switch-control {
   position: relative;
   flex: none;
-  width: 36px;
+  width: 34px;
   height: 20px;
   border-radius: 999px;
-  background: var(--surface-sunken);
-  border: 1px solid var(--line-strong);
+  background: var(--line);
+  border: none;
   cursor: pointer;
-  transition: background-color 130ms ease-out, border-color 130ms ease-out;
+  transition: background-color 130ms ease-out;
 }
 
 .switch-control::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .switch-control[aria-checked='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink);
 }
 
 .switch-control[aria-checked='true']::after {
-  transform: translateX(16px);
-  background: var(--accent-ink);
-  border-color: transparent;
+  transform: translateX(14px);
+  background: var(--surface-raised);
 }
 
 input[type='range'] {
@@ -4066,4 +4186,247 @@ dialog.app-dialog.settings-dialog {
   .ide-statusbar-meta {
     display: none;
   }
+}
+
+/* ---------- Дерево разбора как граф ---------- */
+
+/*
+ * Узлы расставлены по координатам: листья слева направо, родитель по центру
+ * детей. Связи — кривые Безье. Так видно, какой потомок левый, а какой правый.
+ */
+
+.graph-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 16px 28px;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--line) 70%, transparent) 1px, transparent 0)
+    0 0 / 18px 18px;
+}
+
+.graph-inner {
+  position: relative;
+  margin: 0 auto;
+}
+
+.graph-wires {
+  position: absolute;
+  inset: 0;
+  color: var(--line-strong);
+  pointer-events: none;
+}
+
+.graph-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out;
+}
+
+/* Правило — плотная карточка, терминал — светлая с пунктиром. */
+.graph-node.is-rule {
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.graph-node.is-terminal {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.graph-node:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.graph-node:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.graph-node.is-collapsed {
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.graph-node-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graph-node-line {
+  font-size: 9.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.graph-node-more {
+  font-size: 9.5px;
+  color: var(--text-faint);
+  flex: none;
+}
+
+/* Панель инструментов дерева: три ровных блока в одну линию. */
+.tree-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.tree-depth-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tree-depth-badge b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tree-tools .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+/* Масштаб графа: три элемента в одну линию. */
+.tree-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.tree-zoom span {
+  min-width: 34px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tree-zoom .icon-button {
+  width: 22px;
+  height: 22px;
+}
+/* ---------- Пустое состояние правой панели ---------- */
+
+/* Пока программу не запускали, вместо таблиц — подсказка и список этапов. */
+
+.stage-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.stage-welcome-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.stage-welcome h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stage-welcome p {
+  max-width: 340px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.stage-welcome p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stage-welcome-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  max-width: 560px;
+}
+
+.stage-welcome-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 110ms ease-out, background-color 110ms ease-out;
+}
+
+.stage-welcome-tab span {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.stage-welcome-tab:hover {
+  border-color: var(--ink);
+  background: var(--surface-raised);
+}
+
+.stage-welcome-tab:first-child {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stage-welcome-tab {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }

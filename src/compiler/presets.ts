@@ -14,6 +14,21 @@ export interface ProgramPreset {
  * Примечание: внутри комментариев # ... # не используется символ точки «.»,
  * согласно ограничению диаграммы состояний FINAL_a64bd244.txt (узел n-st-ERcm-dot).
  */
+import { HARD_PROGRAMS } from './hard-programs';
+
+/**
+ * Сложные программы для проверки компилятора на прочность:
+ * вложенные циклы, глубокие условия, все системы счисления.
+ */
+const HARD_PRESETS: readonly ProgramPreset[] = HARD_PROGRAMS.map((program) => ({
+  id: program.id,
+  title: program.title,
+  category: 'valid' as const,
+  description: program.description,
+  defaultInputs: program.defaultInputs,
+  code: program.code,
+}));
+
 export const PROGRAM_PRESETS: readonly ProgramPreset[] = [
   {
     id: 'valid-1-radices-and-branch',
@@ -274,4 +289,5 @@ begin
   write(res)
 end.`,
   },
+  ...HARD_PRESETS,
 ];

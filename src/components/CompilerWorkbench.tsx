@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Keyboard, Settings2 } from 'lucide-react';
+import { Check, Keyboard, ListTree, Settings2 } from 'lucide-react';
 import { HorizontalSplit } from '@/components/ui/horizontal-split';
 import { SettingsDialog } from '@/components/SettingsDialog';
 import { AppHeader } from '@/components/AppHeader';
@@ -43,6 +43,15 @@ interface CompilerWorkbenchProps {
   isOutdated: boolean;
   lastRunAt: Date | null;
 }
+
+/** Короткое пояснение для пустого состояния: что даёт каждый этап. */
+const STAGE_HINTS: Record<CompilerPhase, string> = {
+  lexer: 'лексемы и таблицы',
+  syntax: 'дерево и вывод',
+  semantic: 'типы и символы',
+  poliz: 'обратная польская запись',
+  interpreter: 'шаги выполнения',
+};
 
 const STAGES: Array<{ id: CompilerPhase; label: string }> = [
   { id: 'lexer', label: 'Лексер' },
@@ -168,12 +177,40 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
         ))}
       </div>
 
-      <div className="stage-view">
-        {activePhase === 'lexer' && <LexerView lexer={compilation.lexer} onSelectLine={setFocusedLine} />}
-        {activePhase === 'syntax' && <SyntaxView parser={compilation.parser} onSelectLine={setFocusedLine} />}
-        {activePhase === 'semantic' && <SemanticView semantic={compilation.semantic} onSelectLine={setFocusedLine} />}
-        {activePhase === 'poliz' && <PolizView poliz={compilation.poliz} />}
-        {activePhase === 'interpreter' && <InterpreterView interpreter={compilation.interpreter} />}
+      <div className="stage-view" data-phase={activePhase}>
+        {!lastRunAt ? (
+          <div className="stage-welcome">
+            <div className="stage-welcome-icon">
+              <ListTree size={26} />
+            </div>
+            <h3>Программа ещё не запускалась</h3>
+            <p>
+              Нажмите <b>Запустить</b> или <kbd>Ctrl</kbd> <kbd>Enter</kbd>, чтобы увидеть результаты
+              всех пяти этапов компиляции.
+            </p>
+            <div className="stage-welcome-tabs">
+              {STAGES.map((stage) => (
+                <button
+                  key={stage.id}
+                  type="button"
+                  className="stage-welcome-tab"
+                  onClick={() => onPhaseChange(stage.id)}
+                >
+                  {stage.label}
+                  <span>{STAGE_HINTS[stage.id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {activePhase === 'lexer' && <LexerView lexer={compilation.lexer} onSelectLine={setFocusedLine} />}
+            {activePhase === 'syntax' && <SyntaxView parser={compilation.parser} onSelectLine={setFocusedLine} />}
+            {activePhase === 'semantic' && <SemanticView semantic={compilation.semantic} onSelectLine={setFocusedLine} />}
+            {activePhase === 'poliz' && <PolizView poliz={compilation.poliz} />}
+            {activePhase === 'interpreter' && <InterpreterView interpreter={compilation.interpreter} />}
+          </>
+        )}
       </div>
     </section>
   );
