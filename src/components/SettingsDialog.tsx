@@ -29,8 +29,8 @@ const Toggle: React.FC<{
   onChange: (value: boolean) => void;
 }> = ({ label, hint, checked, onChange }) => (
   <div className="settings-row">
-    <span className="settings-row-text">
-      <span className="settings-row-label">{label}</span>
+    <span className="settings-row-label">
+      {label}
       {hint && <span className="settings-row-hint">{hint}</span>}
     </span>
     <span
@@ -137,14 +137,14 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
 
           <Toggle
             label="Подсветка активной строки"
-            hint="Выделять строку с курсором"
+            hint="Подсветка строки с курсором"
             checked={settings.activeLineHighlight}
             onChange={(value) => update({ activeLineHighlight: value })}
           />
 
           <Toggle
             label="Строка состояния этапов"
-            hint="Показывать результаты анализа над таблицами"
+            hint="Строка этапов над таблицами"
             checked={settings.showPipelineStatus}
             onChange={(value) => update({ showPipelineStatus: value })}
           />
@@ -210,7 +210,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
 
           <Toggle
             label="Запускать автоматически"
-            hint="Пересобирать программу после каждой правки"
+            hint="Пересборка после правки"
             checked={settings.autoRun}
             onChange={(value) => update({ autoRun: value })}
           />

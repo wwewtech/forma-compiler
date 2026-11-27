@@ -2416,10 +2416,24 @@ dialog.app-dialog[open] {
 
 /* Сетка настроек: две колонки, блок горячих клавиш на всю ширину. */
 
+/*
+ * Две колонки фиксированной ширины: левая для переключателей,
+ * правая для шрифта и поведения. Внутри строки — всегда одна линия,
+ * подпись слева, управление справа.
+ */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 28px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 24px;
+  align-items: start;
+}
+
+/* Каждый блок — карточка, чтобы границы были видны. */
+.settings-block {
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
 }
 
 .settings-block {
@@ -2452,7 +2466,8 @@ dialog.app-dialog[open] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 30px;
+  min-height: 32px;
+  flex-wrap: nowrap;
 }
 
 .settings-row-stack {
@@ -2467,7 +2482,12 @@ dialog.app-dialog[open] {
   justify-content: space-between;
 }
 
+/* Подпись и подсказка стоят в одну линию: подпись обычным, подсказка бледнее. */
 .settings-row-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -3766,10 +3786,16 @@ button.ide-statusbar-item:hover {
   min-width: 0;
 }
 
+/* Подсказка стоит в строке после названия и не даёт строке расти. */
 .settings-row-hint {
   font-size: 11px;
   line-height: 15px;
   color: var(--text-faint);
+  white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .settings-choice {
@@ -3857,8 +3883,8 @@ button.ide-statusbar-item:hover {
 
 /* Диалог стал больше: пять разделов на сетке. */
 dialog.app-dialog.settings-dialog {
-  width: min(820px, calc(100vw - 48px));
-  max-height: min(90dvh, 820px);
+  width: min(940px, calc(100vw - 48px));
+  max-height: min(92dvh, 900px);
 }
 
 /* ---------- Статусбар во всю ширину окна ---------- */
