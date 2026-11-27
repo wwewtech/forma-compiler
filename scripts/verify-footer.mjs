@@ -121,7 +121,7 @@ await page.waitForTimeout(600);
 // Тумблер строки этапов находится в разделе «Оформление».
 await page.locator('.settings-nav-item', { hasText: 'Оформление' }).click();
 await page.waitForTimeout(300);
-const toggle = page.locator('.switch-control[aria-label="Строка состояния этапов"]');
+const toggle = page.locator('.switch-control[aria-label="Строка этапов"]');
 await toggle.click();
 await page.waitForTimeout(400);
 await page.keyboard.press('Escape');
@@ -154,7 +154,10 @@ check('На корректной программе статус «Компил�
 // Возвращаем настройку, чтобы этапы снова появились.
 await page.keyboard.press('Control+,');
 await page.waitForTimeout(500);
-await page.locator('.switch-control[aria-label="Строка состояния этапов"]').click();
+// Тумблер строки этапов находится в разделе «Оформление».
+await page.locator('.settings-nav-item', { hasText: 'Оформление' }).click();
+await page.waitForTimeout(300);
+await page.locator('.switch-control[aria-label="Строка этапов"]').click();
 await page.waitForTimeout(400);
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);

@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+await page.waitForSelector(".code-editor");
+await page.waitForTimeout(700);
+await page.keyboard.press("Control+,");
+await page.waitForTimeout(800);
+const items = await page.evaluate(() => [...document.querySelectorAll(".settings-nav-item")].map(i => i.textContent.trim()));
+console.log("разделы:", JSON.stringify(items));
+const toggles = await page.evaluate(() => [...document.querySelectorAll(".switch-control")].map(t => t.getAttribute("aria-label")));
+console.log("тумблеры:", JSON.stringify(toggles));
+await browser.close();
