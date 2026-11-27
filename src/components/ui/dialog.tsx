@@ -9,6 +9,8 @@ interface DialogProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  /** Заголовок без отступа и описания — для окон со своей сеткой. */
+  plainHeader?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export const Dialog: React.FC<DialogProps> = ({
   children,
   footer,
   className = '',
+  plainHeader = false,
 }) => {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
 
@@ -37,7 +40,7 @@ export const Dialog: React.FC<DialogProps> = ({
     <dialog
       ref={dialogRef}
       aria-label={title}
-      className={`app-dialog ${className}`}
+      className={`app-dialog ${plainHeader ? 'is-plain-header' : ''} ${className}`}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

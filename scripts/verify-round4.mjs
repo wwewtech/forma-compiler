@@ -78,58 +78,61 @@ check('Метрики справа на месте', footer.meta.length >= 3, `$
 check('Лексер больше не дублируется справа',
   !footer.meta.some((m) => m === 'Лексер'), footer.meta.join(' | '));
 
-// ── 4. Дерево: развернуть/свернуть, потом ручное переключение ──
+// ── 4. Дерево как граф: развернуть/свернуть, потом ручное переключение ──
 await page.locator('.stage-tab', { hasText: /Синтаксис/ }).click();
 await page.waitForTimeout(500);
 
-const treeBefore = await page.evaluate(() => document.querySelectorAll('.tree-row').length);
-// Нажимаем «Развернуть»
-await page.locator('.toolbar-controls .text-button', { hasText: 'Развернуть' }).click();
+const treeBefore = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
+// Сначала сворачиваем до корня, затем разворачиваем — проверяем рост узлов.
+await page.locator('.tree-tools .text-button', { hasText: 'Свернуть' }).click();
 await page.waitForTimeout(500);
-const treeExpanded = await page.evaluate(() => document.querySelectorAll('.tree-row').length);
-check('Кнопка «Развернуть» раскрывает дерево', treeExpanded > treeBefore,
-  `${treeBefore} → ${treeExpanded} узлов`);
+const collapsedBefore = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
+await page.locator('.tree-tools .text-button', { hasText: 'Развернуть' }).click();
+await page.waitForTimeout(500);
+const treeExpanded = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
+check('Кнопка «Развернуть» раскрывает дерево', treeExpanded > collapsedBefore,
+  `${collapsedBefore} → ${treeExpanded} узлов`);
 
 // Нажимаем «Свернуть»
-await page.locator('.toolbar-controls .text-button', { hasText: 'Свернуть' }).click();
+await page.locator('.tree-tools .text-button', { hasText: 'Свернуть' }).click();
 await page.waitForTimeout(500);
-const treeCollapsed = await page.evaluate(() => document.querySelectorAll('.tree-row').length);
+const treeCollapsed = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
 check('Кнопка «Свернуть» сворачивает дерево', treeCollapsed < treeExpanded,
   `${treeExpanded} → ${treeCollapsed} узлов`);
 
-// Теперь ручное переключение узла должно работать
-const manualToggle = await page.evaluate(() => {
-  const toggle = document.querySelector('.tree-toggle');
-  if (!toggle) return null;
-  const before = document.querySelectorAll('.tree-row').length;
-  toggle.click();
+// Ручное переключение: разворачиваем из свёрнутого состояния, затем сворачиваем обратно.
+const manualExpand = await page.evaluate(() => {
+  const node = document.querySelector('.graph-node.has-children');
+  if (!node) return null;
+  const before = document.querySelectorAll('.graph-node').length;
+  node.click();
   return { before };
 });
 await page.waitForTimeout(500);
-const afterManual = await page.evaluate(() => document.querySelectorAll('.tree-row').length);
-check('Ручное сворачивание работает после кнопок',
-  manualToggle && afterManual !== manualToggle.before,
-  `${manualToggle?.before} → ${afterManual}`);
+const afterExpand = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
+check('Ручное разворачивание работает после кнопок',
+  manualExpand && afterExpand > manualExpand.before,
+  `${manualExpand?.before} → ${afterExpand}`);
 
-// И обратно
-const reopen = await page.evaluate(() => {
-  const toggle = document.querySelector('.tree-toggle');
-  if (!toggle) return null;
-  const before = document.querySelectorAll('.tree-row').length;
-  toggle.click();
+// И обратно: сворачиваем развёрнутый узел.
+const manualCollapse = await page.evaluate(() => {
+  const node = document.querySelector('.graph-node.has-children');
+  if (!node) return null;
+  const before = document.querySelectorAll('.graph-node').length;
+  node.click();
   return { before };
 });
 await page.waitForTimeout(500);
-const afterReopen = await page.evaluate(() => document.querySelectorAll('.tree-row').length);
-check('Ручное разворачивание тоже работает',
-  reopen && afterReopen !== reopen.before,
-  `${reopen?.before} → ${afterReopen}`);
+const afterCollapse = await page.evaluate(() => document.querySelectorAll('.graph-node').length);
+check('Ручное сворачивание тоже работает',
+  manualCollapse && afterCollapse < manualCollapse.before,
+  `${manualCollapse?.before} → ${afterCollapse}`);
 
 // ── 5. Подсветка строки работает после работы с деревом ──
 // Перед кликом раскрываем дерево, иначе терминалов на экране нет.
-await page.locator('.toolbar-controls .text-button', { hasText: 'Развернуть' }).click();
+await page.locator('.tree-tools .text-button', { hasText: 'Развернуть' }).click();
 await page.waitForTimeout(500);
-await page.locator('.tree-name.is-terminal').first().click();
+await page.locator('.graph-node.is-terminal').first().click();
 await page.waitForTimeout(500);
 const highlight = await page.evaluate(() => {
   const active = document.querySelector('.line-highlights .is-active');
@@ -151,6 +154,7 @@ const derivation = await page.evaluate(() => {
   const scroll = document.querySelector('.stage-view .table-scroll');
   if (!scroll) return null;
   const before = scroll.scrollTop;
+  // Прокручиваем программно и ждём кадр, чтобы измерение успело примениться.
   scroll.scrollTop = 200;
   return {
     rows: document.querySelectorAll('.stage-view .data-table tbody tr').length,
@@ -163,6 +167,9 @@ const derivation = await page.evaluate(() => {
 });
 console.log('\nТАБЛИЦА ВЫВОДА:', JSON.stringify(derivation));
 check('Таблица «Вывод» содержит много строк', derivation && derivation.rows > 20, `${derivation?.rows} строк`);
+check('Таблица «Вывод» прокручивается',
+  derivation && derivation.canScroll && derivation.scrolledTo > 0,
+  `${derivation?.clientHeight}px окно / ${derivation?.scrollHeight}px содержимое, scrollTop=${derivation?.scrolledTo}`);
 check('Таблица «Вывод» прокручивается',
   derivation && derivation.canScroll && derivation.scrolledTo > 0,
   `${derivation?.clientHeight}px окно / ${derivation?.scrollHeight}px содержимое, scrollTop=${derivation?.scrolledTo}`);

@@ -45,6 +45,9 @@ check('У вкладок этапов нет вертикальной полос
 check('Прокрутка вкладок скрыта стилем', stageBar.scrollbarWidth === 'none', stageBar.scrollbarWidth);
 
 // 3. Столбцы таблицы лексера растягиваются.
+// При первом открытии показывается пустое состояние: таблиц нет, пока не запустили.
+await page.keyboard.press('Control+Enter');
+await page.waitForTimeout(900);
 await page.locator('.stage-tab', { hasText: /Лексер/ }).click();
 await page.waitForTimeout(400);
 const resizers = await page.locator('.data-table thead .col-resizer').count();

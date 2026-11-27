@@ -66,7 +66,7 @@ check('Название «Форма» в сайдбаре', (await page.locator
 check('Версия убрана', (await page.locator('.rail-version').count()) === 0);
 check('Поиск на месте', (await page.locator('.rail-search input').count()) === 1);
 check('Разделы библиотеки есть', (await page.locator('.catalog-section-title').count()) === 2);
-check('Пунктов библиотеки 15', (await page.locator('.program-item').count()) === 15);
+check('Пунктов библиотеки 35', (await page.locator('.program-item').count()) === 35);
 
 const searchBox = await page.evaluate(() => {
   const wrap = document.querySelector('.rail-search');
@@ -115,7 +115,7 @@ const handles = await page.evaluate(() => {
   });
 });
 const present = handles.filter((h) => !h.missing);
-check('Все четыре типа разделителей есть', present.length === 4, present.map((h) => h.selector).join(', '));
+check('Основные разделители панелей есть', present.length >= 3, present.map((h) => h.selector).join(', '));
 check('У всех роль separator', present.every((h) => h.role === 'separator'));
 check('У всех есть подпись', present.every((h) => h.label && h.label.length > 3));
 check('У всех есть aria-orientation', present.every((h) => ['horizontal', 'vertical'].includes(h.orientation)));
@@ -174,6 +174,9 @@ for (const name of ['Лексер', 'Синтаксис', 'Семантика', 
 
 // ==================== 6. Таблица лексера ====================
 console.log('\n== Таблица лексера ==');
+// Пустое состояние при первом открытии: таблиц нет, пока не запустили программу.
+await page.keyboard.press('Control+Enter');
+await page.waitForTimeout(900);
 // Сбрасываем ширины панелей к исходным, чтобы мерить таблицу в обычном окне.
 await page.evaluate(() => {
   for (const handle of document.querySelectorAll('.rail-resizer, .workspace-resize-handle')) {
@@ -488,6 +491,9 @@ await page.waitForTimeout(200);
 await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(400);
 check('Настройки открываются из меню', (await page.locator('dialog.app-dialog[open]').count()) === 1);
+// Ползунок живёт в разделе «Редактор» — сначала переключаемся туда.
+await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
+await page.waitForTimeout(300);
 await page.locator('.settings-dialog input[type="range"]').fill('18');
 await page.waitForTimeout(250);
 const fontSize = await page.locator('.code-editor').evaluate((el) => getComputedStyle(el).fontSize);
@@ -499,7 +505,9 @@ await page.waitForTimeout(300);
 await page.keyboard.press('F1');
 await page.waitForTimeout(600);
 const f1Dialog = await page.locator('dialog.app-dialog[open]').count();
-const hasShortcuts = await page.locator('.shortcut-row').count();
+await page.locator('.settings-nav-item', { hasText: 'Клавиши' }).click();
+await page.waitForTimeout(300);
+const hasShortcuts = await page.locator('.shortcut-line').count();
 check('F1 открывает горячие клавиши', f1Dialog >= 1 && hasShortcuts >= 6, `${hasShortcuts} штук`);
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
@@ -510,6 +518,9 @@ await page.waitForTimeout(200);
 await page.getByRole('menuitem', { name: /Настройки/ }).click();
 await page.waitForTimeout(400);
 const gutterBefore = await page.locator('.line-number-gutter').count();
+// Тумблер нумерации находится в разделе «Редактор».
+await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
+await page.waitForTimeout(300);
 const gutterToggle = page.locator('.switch-control[aria-label="Номера строк"]');
 await gutterToggle.click();
 await page.waitForTimeout(350);

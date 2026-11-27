@@ -1,5 +1,5 @@
-import React from 'react';
-import { Check, Code2, Keyboard, Layout, Moon, Settings2, Sun, Type } from 'lucide-react';
+import React, { useState } from 'react';
+import { Code2, Keyboard, Layout, Moon, Palette, Sun, Type } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { AppSettings } from '@/lib/app-utils';
 
@@ -13,26 +13,53 @@ interface SettingsDialogProps {
 const SHORTCUTS: Array<{ action: string; keys: string[] }> = [
   { action: 'Запустить программу', keys: ['Ctrl', 'Enter'] },
   { action: 'Сохранить', keys: ['Ctrl', 'S'] },
+  { action: 'Открыть файл', keys: ['Ctrl', 'O'] },
+  { action: 'Новый файл', keys: ['Ctrl', 'N'] },
+  { action: 'Отчёт о компиляции', keys: ['Ctrl', 'E'] },
   { action: 'Настройки', keys: ['Ctrl', ','] },
-  { action: 'Горячие клавиши', keys: ['F1'] },
   { action: 'Дублировать строку', keys: ['Ctrl', 'D'] },
   { action: 'Отступ вправо', keys: ['Tab'] },
   { action: 'Отступ влево', keys: ['Shift', 'Tab'] },
-  { action: 'Закрыть окно или меню', keys: ['Esc'] },
+  { action: 'Закрыть окно', keys: ['Esc'] },
 ];
 
-/** Переключатель с одинаковым видом и поведением во всех разделах. */
+type SectionId = 'appearance' | 'editor' | 'shortcuts' | 'about';
+
+interface Section {
+  id: SectionId;
+  label: string;
+  icon: React.ComponentType<{ size?: number }>;
+}
+
+const SECTIONS: Section[] = [
+  { id: 'appearance', label: 'Оформление', icon: Palette },
+  { id: 'editor', label: 'Редактор', icon: Type },
+  { id: 'shortcuts', label: 'Клавиши', icon: Keyboard },
+  { id: 'about', label: 'О программе', icon: Code2 },
+];
+
+/** Строка настройки: подпись слева, управление справа, всегда в одну линию. */
+const Row: React.FC<{
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}> = ({ label, hint, children }) => (
+  <div className="settings-row">
+    <span className="settings-row-label">
+      {label}
+      {hint && <span className="settings-row-hint">{hint}</span>}
+    </span>
+    {children}
+  </div>
+);
+
 const Toggle: React.FC<{
   label: string;
   hint?: string;
   checked: boolean;
   onChange: (value: boolean) => void;
 }> = ({ label, hint, checked, onChange }) => (
-  <div className="settings-row">
-    <span className="settings-row-label">
-      {label}
-      {hint && <span className="settings-row-hint">{hint}</span>}
-    </span>
+  <Row label={label} hint={hint}>
     <span
       className="switch-control"
       role="switch"
@@ -47,38 +74,12 @@ const Toggle: React.FC<{
         }
       }}
     />
-  </div>
-);
-
-/** Выбор одного значения из нескольких, как сегментированный переключатель. */
-const Choice: React.FC<{
-  label: string;
-  options: Array<{ value: number; label: string }>;
-  value: number;
-  onChange: (value: number) => void;
-}> = ({ label, options, value, onChange }) => (
-  <div className="settings-row">
-    <span className="settings-row-label">{label}</span>
-    <div className="settings-choice" role="radiogroup" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={value === option.value}
-          className={value === option.value ? 'is-active' : ''}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  </div>
+  </Row>
 );
 
 /**
- * Editor settings in one wide, centered panel. Grouped into appearance,
- * typography, editor behaviour and shortcuts so every option has a home.
+ * Settings as a two-pane dialog: a list of sections on the left and exactly one
+ * section on the right. Everything lives on a single line, so nothing wraps.
  */
 export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   open,
@@ -86,6 +87,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   settings,
   onSettingsChange,
 }) => {
+  const [section, setSection] = useState<SectionId>('appearance');
   const update = (patch: Partial<AppSettings>) => onSettingsChange({ ...settings, ...patch });
 
   return (
@@ -93,158 +95,184 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
       open={open}
       onClose={onClose}
       title="Настройки редактора"
-      description="Оформление, шрифт, поведение редактора и горячие клавиши. Изменения сохраняются сразу."
+      plainHeader
       className="settings-dialog"
     >
-      <div className="settings-grid">
-        <section className="settings-block">
-          <h3><Sun size={15} /> Оформление</h3>
-
-          <div className="settings-row">
-            <span className="settings-row-label">Тема</span>
-            <div className="theme-switch" role="radiogroup" aria-label="Тема">
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="Разделы настроек">
+          {SECTIONS.map((item) => {
+            const Icon = item.icon;
+            return (
               <button
+                key={item.id}
                 type="button"
-                role="radio"
-                aria-checked={settings.theme === 'light'}
-                className={settings.theme === 'light' ? 'is-active' : ''}
-                onClick={() => update({ theme: 'light' })}
+                className={`settings-nav-item ${section === item.id ? 'is-active' : ''}`}
+                aria-current={section === item.id ? 'page' : undefined}
+                onClick={() => setSection(item.id)}
               >
-                <Sun size={14} />
-                Светлая
-                {settings.theme === 'light' && <Check size={13} />}
+                <Icon size={15} />
+                <span>{item.label}</span>
               </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={settings.theme === 'dark'}
-                className={settings.theme === 'dark' ? 'is-active' : ''}
-                onClick={() => update({ theme: 'dark' })}
-              >
-                <Moon size={14} />
-                Тёмная
-                {settings.theme === 'dark' && <Check size={13} />}
-              </button>
+            );
+          })}
+        </nav>
+
+        <div className="settings-panel">
+          {section === 'appearance' && (
+            <>
+              <Row label="Тема">
+                <div className="theme-switch" role="radiogroup" aria-label="Тема">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.theme === 'light'}
+                    className={settings.theme === 'light' ? 'is-active' : ''}
+                    onClick={() => update({ theme: 'light' })}
+                  >
+                    <Sun size={14} />
+                    Светлая
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.theme === 'dark'}
+                    className={settings.theme === 'dark' ? 'is-active' : ''}
+                    onClick={() => update({ theme: 'dark' })}
+                  >
+                    <Moon size={14} />
+                    Тёмная
+                  </button>
+                </div>
+              </Row>
+
+              <Toggle
+                label="Миникарта"
+                hint="обзор файла"
+                checked={settings.minimap}
+                onChange={(value) => update({ minimap: value })}
+              />
+
+              <Toggle
+                label="Подсветка строки"
+                hint="где курсор"
+                checked={settings.activeLineHighlight}
+                onChange={(value) => update({ activeLineHighlight: value })}
+              />
+
+              <Toggle
+                label="Строка этапов"
+                hint="над таблицами"
+                checked={settings.showPipelineStatus}
+                onChange={(value) => update({ showPipelineStatus: value })}
+              />
+            </>
+          )}
+
+          {section === 'editor' && (
+            <>
+              <Row label="Размер шрифта">
+                <div className="settings-slider">
+                  <input
+                    type="range"
+                    min="11"
+                    max="22"
+                    step="1"
+                    value={settings.fontSize}
+                    aria-label="Размер шрифта редактора"
+                    onChange={(event) => update({ fontSize: Number(event.target.value) })}
+                  />
+                  <output>{settings.fontSize}</output>
+                </div>
+              </Row>
+
+              <Toggle
+                label="Номера строк"
+                hint="колонка слева"
+                checked={settings.lineNumbers}
+                onChange={(value) => update({ lineNumbers: value })}
+              />
+
+              <Toggle
+                label="Перенос строк"
+                hint="длинные строки"
+                checked={settings.wordWrap}
+                onChange={(value) => update({ wordWrap: value })}
+              />
+
+              <Row label="Размер отступа">
+                <div className="settings-choice" role="radiogroup" aria-label="Размер отступа">
+                  {[2, 4].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.indentSize === value}
+                      className={settings.indentSize === value ? 'is-active' : ''}
+                      onClick={() => update({ indentSize: value })}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              </Row>
+
+              <Row label="Ширина табуляции">
+                <div className="settings-choice" role="radiogroup" aria-label="Ширина табуляции">
+                  {[2, 4].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.tabSize === value}
+                      className={settings.tabSize === value ? 'is-active' : ''}
+                      onClick={() => update({ tabSize: value })}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              </Row>
+
+              <Toggle
+                label="Запуск после правки"
+                hint="автоматически"
+                checked={settings.autoRun}
+                onChange={(value) => update({ autoRun: value })}
+              />
+            </>
+          )}
+
+          {section === 'shortcuts' && (
+            <div className="settings-shortcuts">
+              {SHORTCUTS.map((shortcut) => (
+                <div key={shortcut.action} className="shortcut-line">
+                  <span>{shortcut.action}</span>
+                  <span className="shortcut-keys">
+                    {shortcut.keys.map((key) => <kbd key={key}>{key}</kbd>)}
+                  </span>
+                </div>
+              ))}
             </div>
-          </div>
+          )}
 
-          <Toggle
-            label="Миникарта"
-            hint="Обзор файла справа от кода"
-            checked={settings.minimap}
-            onChange={(value) => update({ minimap: value })}
-          />
-
-          <Toggle
-            label="Подсветка активной строки"
-            hint="Подсветка строки с курсором"
-            checked={settings.activeLineHighlight}
-            onChange={(value) => update({ activeLineHighlight: value })}
-          />
-
-          <Toggle
-            label="Строка состояния этапов"
-            hint="Строка этапов над таблицами"
-            checked={settings.showPipelineStatus}
-            onChange={(value) => update({ showPipelineStatus: value })}
-          />
-        </section>
-
-        <section className="settings-block">
-          <h3><Type size={15} /> Шрифт и отступы</h3>
-
-          <div className="settings-row settings-row-stack">
-            <div className="settings-row-head">
-              <span className="settings-row-label">Размер шрифта</span>
-              <output>{settings.fontSize} px</output>
-            </div>
-            <input
-              type="range"
-              min="11"
-              max="22"
-              step="1"
-              value={settings.fontSize}
-              aria-label="Размер шрифта редактора"
-              onChange={(event) => update({ fontSize: Number(event.target.value) })}
-            />
-            <div className="settings-preview" style={{ fontSize: `${settings.fontSize}px` }}>
-              <span className="syntax-keyword">program</span> var
-              <br />
-              {'  '}dim x <span className="syntax-type">int</span>
-              <br />
-              <span className="syntax-comment"># комментарий #</span>
-            </div>
-          </div>
-
-          <Choice
-            label="Размер отступа"
-            options={[{ value: 2, label: '2 пробела' }, { value: 4, label: '4 пробела' }]}
-            value={settings.indentSize}
-            onChange={(value) => update({ indentSize: value })}
-          />
-
-          <Choice
-            label="Ширина табуляции"
-            options={[{ value: 2, label: '2' }, { value: 4, label: '4' }]}
-            value={settings.tabSize}
-            onChange={(value) => update({ tabSize: value })}
-          />
-        </section>
-
-        <section className="settings-block">
-          <h3><Settings2 size={15} /> Поведение</h3>
-
-          <Toggle
-            label="Номера строк"
-            hint="Колонка нумерации слева"
-            checked={settings.lineNumbers}
-            onChange={(value) => update({ lineNumbers: value })}
-          />
-
-          <Toggle
-            label="Перенос строк"
-            hint="Длинные строки не уходят за край"
-            checked={settings.wordWrap}
-            onChange={(value) => update({ wordWrap: value })}
-          />
-
-          <Toggle
-            label="Запускать автоматически"
-            hint="Пересборка после правки"
-            checked={settings.autoRun}
-            onChange={(value) => update({ autoRun: value })}
-          />
-        </section>
-
-        <section className="settings-block">
-          <h3><Code2 size={15} /> Сведения</h3>
-          <dl className="settings-about">
-            <div><dt>Язык</dt><dd>вариант 112315</dd></div>
-            <div><dt>Проходов компиляции</dt><dd>3</dd></div>
-            <div><dt>Шрифт интерфейса</dt><dd>Inter</dd></div>
-            <div><dt>Шрифт кода</dt><dd>JetBrains Mono</dd></div>
-            <div><dt>Хранение</dt><dd>локально, без сети</dd></div>
-          </dl>
-        </section>
-
-        <section className="settings-block settings-block-wide">
-          <h3><Keyboard size={15} /> Горячие клавиши</h3>
-          <div className="shortcut-grid">
-            {SHORTCUTS.map((shortcut) => (
-              <div key={shortcut.action} className="shortcut-row">
-                <span>{shortcut.action}</span>
-                <span className="shortcut-keys">
-                  {shortcut.keys.map((key) => <kbd key={key}>{key}</kbd>)}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="settings-footnote">
-            <Layout size={13} />
-            Разделители панелей двигаются мышью и стрелками, двойной клик сбрасывает размер.
-          </p>
-        </section>
+          {section === 'about' && (
+            <dl className="settings-about">
+              <div><dt>Язык</dt><dd>вариант 112315</dd></div>
+              <div><dt>Этапов компиляции</dt><dd>5</dd></div>
+              <div><dt>Программ в библиотеке</dt><dd>34</dd></div>
+              <div><dt>Шрифт интерфейса</dt><dd>Inter</dd></div>
+              <div><dt>Шрифт кода</dt><dd>JetBrains Mono</dd></div>
+              <div><dt>Название</dt><dd>Izhitsa</dd></div>
+              <div><dt>Хранение</dt><dd>локально, без сети</dd></div>
+            </dl>
+          )}
+        </div>
       </div>
+
+      <p className="settings-footnote">
+        <Layout size={13} />
+        Разделители панелей двигаются мышью, двойной клик сбрасывает размер.
+      </p>
     </Dialog>
   );
 };

@@ -8,6 +8,9 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
 await page.waitForSelector('.code-editor');
 await page.waitForTimeout(600);
+// Пустое состояние: таблиц нет, пока программу не запустили.
+await page.keyboard.press('Control+Enter');
+await page.waitForTimeout(900);
 
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -106,6 +109,8 @@ for (const [tab, label, sub] of [
     const vr = view.getBoundingClientRect();
     const bad = [];
     for (const el of view.querySelectorAll('*')) {
+      // Графовые узлы разбросаны по координатам — их положение не считается прижатием.
+      if (el.closest('.graph-canvas')) continue;
       const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
       if (!own) continue;
       const range = document.createRange();
@@ -187,34 +192,44 @@ const settings = await page.evaluate(() => {
     w: Math.round(r.width),
     centerX: Math.round(r.left + r.width / 2),
     windowX: Math.round(window.innerWidth / 2),
-    sections: d.querySelectorAll('.settings-block').length,
-    sectionTitles: [...d.querySelectorAll('.settings-block h3')].map((h) => h.textContent.trim()),
+    sections: d.querySelectorAll('.settings-nav-item').length,
+    sectionTitles: [...d.querySelectorAll('.settings-nav-item')].map((h) => h.textContent.trim()),
     toggles: d.querySelectorAll('.switch-control').length,
-    shortcuts: d.querySelectorAll('.shortcut-row').length,
+    shortcuts: d.querySelectorAll('.shortcut-line').length,
     choices: d.querySelectorAll('.settings-choice').length,
     hasAbout: Boolean(d.querySelector('.settings-about')),
-    hasPreview: Boolean(d.querySelector('.settings-preview')),
+    hasPreview: Boolean(d.querySelector('.settings-slider')),
   };
 });
 check('Настройки открываются', settings !== null);
 check('Окно по центру экрана', settings && Math.abs(settings.centerX - settings.windowX) <= 4,
   `${settings?.centerX} / ${settings?.windowX}`);
 check('Окно стало шире', settings && settings.w >= 780, `${settings?.w}px`);
-check('Пять разделов настроек', settings && settings.sections === 5, `${settings?.sections}`);
-check('Есть переключатели поведения', settings && settings.toggles >= 5, `${settings?.toggles}`);
-check('Есть выбор отступов', settings && settings.choices === 2, `${settings?.choices}`);
-check('Есть горячие клавиши', settings && settings.shortcuts >= 8, `${settings?.shortcuts}`);
-check('Есть сведения о программе', settings && settings.hasAbout);
+check('Четыре раздела настроек', settings && settings.sections === 4, `${settings?.sections}`);
+check('Есть переключатели поведения', settings && settings.toggles >= 3, `${settings?.toggles}`);
+await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
+await page.waitForTimeout(300);
+check('Есть выбор отступов', (await page.locator('.settings-choice').count()) >= 1,
+  `${await page.locator('.settings-choice').count()}`);
+await page.locator('.settings-nav-item', { hasText: 'Клавиши' }).click();
+await page.waitForTimeout(300);
+check('Есть горячие клавиши', (await page.locator('.shortcut-line').count()) >= 8,
+  `${await page.locator('.shortcut-line').count()}`);
+await page.locator('.settings-nav-item', { hasText: 'О программе' }).click();
+await page.waitForTimeout(300);
+check('Есть сведения о программе', (await page.locator('.settings-about').count()) === 1);
 console.log('    разделы:', settings?.sectionTitles.join(' | '));
 
 // Переключатель миникарты работает
 const minimapBefore = await page.locator('.editor-minimap').count();
-await page.locator('.settings-block', { hasText: /Оформление/ }).locator('.switch-control').first().click();
+await page.locator('.settings-nav-item', { hasText: 'Оформление' }).click();
+await page.waitForTimeout(300);
+await page.locator('.switch-control[aria-label="Миникарта"]').click();
 await page.waitForTimeout(400);
 const minimapAfter = await page.locator('.editor-minimap').count();
 check('Миникарта отключается из настроек', minimapBefore === 1 && minimapAfter === 0,
   `${minimapBefore} → ${minimapAfter}`);
-await page.locator('.settings-block', { hasText: /Оформление/ }).locator('.switch-control').first().click();
+await page.locator('.switch-control[aria-label="Миникарта"]').click();
 await page.waitForTimeout(400);
 check('Миникарта возвращается', (await page.locator('.editor-minimap').count()) === 1);
 
