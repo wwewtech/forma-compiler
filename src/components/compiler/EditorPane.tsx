@@ -146,6 +146,65 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       const start = target.selectionStart;
       const end = target.selectionEnd;
       const hasSelection = end > start;
+      const indent = Math.max(1, settings.indentSize);
+      if (event.shiftKey) {
+        // Отступ влево (Shift+Tab): убираем до indent пробелов в начале каждой
+        // строки, которую задевает выделение. Если выделения нет, работаем со
+        // всей строкой под кареткой — иначе Shift+Tab в начале строки или в её
+        // середине не снял бы отступ. Если убирать нечего — не меняем текст
+        // вообще, чтобы документ не «дёргался».
+        const blockStart = sourceCode.lastIndexOf('\n', start - 1) + 1;
+        let shiftEnd = end;
+        if (!hasSelection) {
+          const lineBreak = sourceCode.indexOf('\n', start);
+          shiftEnd = lineBreak === -1 ? sourceCode.length : lineBreak;
+        }
+        const block = sourceCode.slice(blockStart, shiftEnd);
+        const blockLines = block.split('\n');
+        const removedPerLine = blockLines.map((line) => Math.min(indent, /^ */.exec(line)?.[0].length ?? 0));
+        const removedTotal = removedPerLine.reduce((sum, value) => sum + value, 0);
+        if (removedTotal === 0) return;
+
+        const dedented = blockLines
+          .map((line, index) => line.slice(removedPerLine[index]))
+          .join('\n');
+        const next = `${sourceCode.slice(0, blockStart)}${dedented}${sourceCode.slice(shiftEnd)}`;
+
+        // Переводим старые смещения каретки в новые: каждая строка блока
+        // становится короче ровно на снятые с неё пробелы.
+        const oldLineStarts: number[] = [];
+        let oldOffset = 0;
+        for (const line of blockLines) {
+          oldLineStarts.push(oldOffset);
+          oldOffset += line.length + 1;
+        }
+        const newLineStarts: number[] = [];
+        let newOffset = 0;
+        for (let index = 0; index < blockLines.length; index++) {
+          newLineStarts.push(newOffset);
+          newOffset += blockLines[index].length - removedPerLine[index] + 1;
+        }
+        const mapOffset = (offset: number): number => {
+          const relative = Math.max(0, offset - blockStart);
+          const lineIndex = Math.min(
+            blockLines.length - 1,
+            block.slice(0, relative).split('\n').length - 1,
+          );
+          const column = relative - oldLineStarts[lineIndex];
+          const newColumn = Math.max(0, column - removedPerLine[lineIndex]);
+          return blockStart + newLineStarts[lineIndex] + newColumn;
+        };
+
+        onSourceCodeChange(next);
+        const nextStart = mapOffset(start);
+        const nextEnd = mapOffset(end);
+        requestAnimationFrame(() => {
+          target.selectionStart = nextStart;
+          target.selectionEnd = nextEnd;
+          updateCaret(target);
+        });
+        return;
+      }
       if (hasSelection && sourceCode.slice(start, end).includes('\n')) {
         // Indent a whole block when several lines are selected.
         const blockStart = sourceCode.lastIndexOf('\n', start - 1) + 1;
