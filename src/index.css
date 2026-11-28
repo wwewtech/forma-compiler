@@ -2914,28 +2914,40 @@ input[type='range']::-moz-range-thumb {
 
 /* ---------- Мобильная раскладка ---------- */
 
+/*
+ * Мобильная раскладка: панели идут друг под другом в один столбец.
+ *
+ * Высота цепочки ограничена окном (100dvh), а прокручивается сам
+ * .mobile-workspace. Если оставить родителям height: auto и overflow: visible,
+ * то height: 100% у .mobile-workspace не даёт ограничения: контейнер
+ * растягивается по содержимому (таблица этапа), и документ становится
+ * в несколько раз выше окна вместо внутренней прокрутки.
+ */
 @media (max-width: 1023px) {
   body {
-    overflow: auto;
+    overflow: hidden;
   }
 
   .app-shell {
-    height: auto;
-    min-height: 100dvh;
+    height: 100dvh;
+    min-height: 0;
   }
 
   .app-body {
     flex-direction: column;
-    overflow: visible;
+    overflow: hidden;
+    min-height: 0;
   }
 
   .workspace-shell {
     height: auto;
-    overflow: visible;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .workspace-main {
-    overflow: visible;
+    overflow: hidden;
+    min-height: 0;
   }
 }
 
