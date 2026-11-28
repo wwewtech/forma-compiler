@@ -11,6 +11,17 @@ import {
 
 interface LexerViewProps {
   lexer: LexerResult;
+  /**
+   * Текущие ширины столбцов таблицы лексем.
+   *
+   * Состоянием владеет CompilerWorkbench: этот компонент размонтируется при
+   * смене этапа, поэтому ширины, выставленные мышью, хранятся у родителя.
+   */
+  widths: Record<string, number>;
+  /** Ширины по умолчанию: начальные значения столбцов и цель сброса двойным кликом. */
+  defaultWidths: Record<string, number>;
+  /** Родитель обновляет ширины — сам по себе LexerView их не запоминает. */
+  onWidthsChange: (key: string, width: number) => void;
   onSelectLine?: (line: number) => void;
 }
 
@@ -23,23 +34,16 @@ const TABLE_TONE: Record<string, string> = {
   TI: 'tone-type',
 };
 
-const DEFAULT_WIDTHS: Record<string, number> = {
-  index: 52,
-  lexeme: 112,
-  pair: 86,
-  table: 80,
-  state: 240,
-  line: 68,
-};
-
-export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => {
+export const LexerView: React.FC<LexerViewProps> = ({
+  lexer,
+  widths,
+  defaultWidths,
+  onWidthsChange,
+  onSelectLine,
+}) => {
   const [subTab, setSubTab] = useState<'stream' | 'tables'>('stream');
   const [tableFilter, setTableFilter] = useState<TableFilter>('ALL');
   const [query, setQuery] = useState('');
-  const [widths, setWidths] = useState<Record<string, number>>(DEFAULT_WIDTHS);
-
-  const setWidth = (key: string, width: number) =>
-    setWidths((current) => ({ ...current, [key]: Math.round(width) }));
 
   const filteredSteps = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -58,7 +62,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'index',
       label: '№',
-      width: DEFAULT_WIDTHS.index,
+      width: defaultWidths.index,
       minWidth: 44,
       className: 'mono muted tabular-nums',
       cell: (step) => step.tokenIndex,
@@ -66,7 +70,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'lexeme',
       label: 'Лексема',
-      width: DEFAULT_WIDTHS.lexeme,
+      width: defaultWidths.lexeme,
       minWidth: 72,
       className: 'mono strong',
       cell: (step) => step.lexeme,
@@ -74,7 +78,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'pair',
       label: 'Пара',
-      width: DEFAULT_WIDTHS.pair,
+      width: defaultWidths.pair,
       minWidth: 66,
       className: 'mono muted tabular-nums',
       cell: (step) => `(${step.table},${step.index})`,
@@ -82,7 +86,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'table',
       label: 'Таблица',
-      width: DEFAULT_WIDTHS.table,
+      width: defaultWidths.table,
       minWidth: 60,
       className: 'mono',
       cell: (step) => <span className={TABLE_TONE[step.tableCode] ?? ''}>{step.tableCode}</span>,
@@ -90,7 +94,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'state',
       label: 'Состояние',
-      width: DEFAULT_WIDTHS.state,
+      width: defaultWidths.state,
       minWidth: 120,
       className: 'mono muted small',
       cell: (step) => step.statePath,
@@ -98,7 +102,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
     {
       key: 'line',
       label: 'Строка',
-      width: DEFAULT_WIDTHS.line,
+      width: defaultWidths.line,
       minWidth: 56,
       align: 'right',
       className: 'mono muted tabular-nums',
@@ -156,7 +160,7 @@ export const LexerView: React.FC<LexerViewProps> = ({ lexer, onSelectLine }) => 
           rowKey={(step) => step.tokenIndex}
           onRowClick={(step) => onSelectLine?.(step.line)}
           widths={widths}
-          onWidthsChange={setWidth}
+          onWidthsChange={onWidthsChange}
           empty={(
             <div className="stage-empty">
               <Search size={20} />
