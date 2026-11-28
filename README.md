@@ -197,7 +197,7 @@ bun scripts/bugs-01-editor.mjs    # граничные случаи ввода
 bun scripts/bugs-11-repro.mjs     # воспроизводимость найденных дефектов
 ```
 
-Полный список известных дефектов с воспроизведением и причинами — в [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+Полный список известных дефектов с воспроизведением и причинами — в [KNOWN-ISSUES.md](KNOWN-ISSUES.md). Разбор по классам UI/UX с планом исправления — в [DEFECTS-UI-UX.md](DEFECTS-UI-UX.md).
 
 Визуальные аудиты:
 
