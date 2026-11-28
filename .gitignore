@@ -44,3 +44,5 @@ yarn-error.log*
 videos/**/out/
 videos/**/.hyperframes/
 videos/**/node_modules/
+# Служебный вывод линтера
+lint-out.txt
