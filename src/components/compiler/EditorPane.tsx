@@ -115,6 +115,41 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     setCaret({ line, column: 1 });
   };
 
+  // Программные правки (Ctrl+D, Tab, Shift+Tab) обязаны попадать в нативную
+  // историю отмены <textarea>. Если менять текст только через React-состояние,
+  // браузер об изменении не знает: Ctrl+Z откатывает предыдущее действие из
+  // своей истории, а наша правка остаётся (или документ начинает «прыгать»).
+  // document.execCommand('insertText') для textarea — это обычный ввод: он
+  // заменяет выделение и создаёт одну запись в истории отмены, поэтому Ctrl+Z
+  // отменяет ровно эту правку. Прямая запись в value в историю не попадает.
+  const replaceRange = (
+    textarea: HTMLTextAreaElement,
+    start: number,
+    end: number,
+    text: string,
+    nextSelectionStart: number,
+    nextSelectionEnd: number,
+  ) => {
+    const expected = `${sourceCode.slice(0, start)}${text}${sourceCode.slice(end)}`;
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+    let applied = false;
+    try {
+      applied = document.execCommand('insertText', false, text);
+    } catch {
+      applied = false;
+    }
+    // Состояние приводим к ожидаемому тексту в любом случае: при успехе
+    // onChange уже прислал его (повторная установка того же значения —
+    // no-op), а при отказе execCommand или его частичном применении это
+    // единственный способ не оставить документ в неверном виде.
+    if (!applied || textarea.value !== expected) onSourceCodeChange(expected);
+    requestAnimationFrame(() => {
+      textarea.setSelectionRange(nextSelectionStart, nextSelectionEnd);
+      updateCaret(textarea);
+    });
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
@@ -130,14 +165,10 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       const lineEnd = sourceCode.indexOf('\n', position);
       const end = lineEnd === -1 ? sourceCode.length : lineEnd;
       const current = sourceCode.slice(lineStart, end);
-      const next = `${sourceCode.slice(0, end)}\n${current}${sourceCode.slice(end)}`;
-      onSourceCodeChange(next);
-      requestAnimationFrame(() => {
-        const caretAt = end + 1 + (position - lineStart);
-        target.selectionStart = caretAt;
-        target.selectionEnd = caretAt;
-        updateCaret(target);
-      });
+      // Вставляем дубликат строки через native-правку: так Ctrl+Z отменяет
+      // именно дублирование, а не предыдущий набор текста.
+      const caretAt = end + 1 + (position - lineStart);
+      replaceRange(target, end, end, `\n${current}`, caretAt, caretAt);
       return;
     }
     if (event.key === 'Tab') {
@@ -168,7 +199,6 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         const dedented = blockLines
           .map((line, index) => line.slice(removedPerLine[index]))
           .join('\n');
-        const next = `${sourceCode.slice(0, blockStart)}${dedented}${sourceCode.slice(shiftEnd)}`;
 
         // Переводим старые смещения каретки в новые: каждая строка блока
         // становится короче ровно на снятые с неё пробелы.
@@ -195,14 +225,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           return blockStart + newLineStarts[lineIndex] + newColumn;
         };
 
-        onSourceCodeChange(next);
-        const nextStart = mapOffset(start);
-        const nextEnd = mapOffset(end);
-        requestAnimationFrame(() => {
-          target.selectionStart = nextStart;
-          target.selectionEnd = nextEnd;
-          updateCaret(target);
-        });
+        replaceRange(target, blockStart, shiftEnd, dedented, mapOffset(start), mapOffset(end));
         return;
       }
       if (hasSelection && sourceCode.slice(start, end).includes('\n')) {
@@ -210,20 +233,13 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         const blockStart = sourceCode.lastIndexOf('\n', start - 1) + 1;
         const block = sourceCode.slice(blockStart, end);
         const indented = block.split('\n').map((line) => `  ${line}`).join('\n');
-        const next = `${sourceCode.slice(0, blockStart)}${indented}${sourceCode.slice(end)}`;
-        onSourceCodeChange(next);
-        requestAnimationFrame(() => {
-          target.selectionStart = start + 2;
-          target.selectionEnd = end + 2 * block.split('\n').length;
-        });
+        replaceRange(target, blockStart, end, indented, start + 2, end + 2 * block.split('\n').length);
         return;
       }
-      onSourceCodeChange(`${sourceCode.slice(0, start)}  ${sourceCode.slice(end)}`);
-      requestAnimationFrame(() => {
-        target.selectionStart = start + settings.indentSize;
-        target.selectionEnd = start + settings.indentSize;
-        updateCaret(target);
-      });
+      // Одиночный Tab: вставляем отступ как native-правку, каретка встаёт
+      // сразу после него (смещение — как раньше, по settings.indentSize).
+      const tabAt = start + settings.indentSize;
+      replaceRange(target, start, end, '  ', tabAt, tabAt);
     }
   };
 
