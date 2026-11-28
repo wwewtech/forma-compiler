@@ -37,6 +37,9 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [width, setWidth] = useState(DEFAULT_WIDTH);
+  // Программа, которая сейчас «ведёт» список в порядке табуляции (roving tabindex).
+  // Внутри списка перемещаемся стрелками, поэтому в Tab он занимает одну позицию.
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   const { valid, errors } = React.useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('ru');
@@ -53,12 +56,60 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
     onMobileOpenChange(false);
   };
 
+  const visiblePresets = React.useMemo(() => [...valid, ...errors], [valid, errors]);
+
+  // В каком элементе списка стоит tabIndex=0: последний, куда пришёл фокус,
+  // иначе выбранная программа, иначе первая в отфильтрованном списке.
+  const rovingId = React.useMemo(() => {
+    if (activeId && visiblePresets.some((preset) => preset.id === activeId)) return activeId;
+    if (visiblePresets.some((preset) => preset.id === selectedPresetId)) return selectedPresetId;
+    return visiblePresets[0]?.id ?? null;
+  }, [activeId, selectedPresetId, visiblePresets]);
+
+  // Список — одна остановка в Tab, внутри ходим стрелками (паттерн list / roving tabindex).
+  const handleListKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const item = (event.target as HTMLElement | null)?.closest<HTMLElement>('.program-item');
+    if (!item) return;
+
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('.program-item'));
+    const index = items.indexOf(item);
+    if (index < 0) return;
+
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowDown':
+        nextIndex = Math.min(index + 1, items.length - 1);
+        break;
+      case 'ArrowUp':
+        nextIndex = Math.max(index - 1, 0);
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = items.length - 1;
+        break;
+      default:
+        // Enter и Space обрабатываются кнопкой штатно (клик по кнопке).
+        return;
+    }
+
+    event.preventDefault();
+    const next = items[nextIndex];
+    if (!next) return;
+    next.focus();
+    const nextId = next.dataset.presetId;
+    if (nextId) setActiveId(nextId);
+  };
+
   const renderItem = (preset: ProgramPreset) => (
     <li key={preset.id}>
       <button
         type="button"
         data-preset-id={preset.id}
+        tabIndex={preset.id === rovingId ? 0 : -1}
         onClick={() => pick(preset.id)}
+        onFocus={() => setActiveId(preset.id)}
         aria-current={preset.id === selectedPresetId ? 'true' : undefined}
         title={preset.description}
         className={`program-item ${preset.id === selectedPresetId ? 'is-active' : ''}`}
@@ -92,7 +143,7 @@ export const ProgramRail: React.FC<ProgramRailProps> = ({
       </div>
 
       <ScrollArea className="flex-1 min-h-0">
-        <nav aria-label="Библиотека программ" className="program-catalog">
+        <nav aria-label="Библиотека программ" className="program-catalog" onKeyDown={handleListKeyDown}>
           {valid.length > 0 && (
             <section>
               <h2 className="catalog-section-title">Программы</h2>
