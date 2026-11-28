@@ -242,14 +242,16 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         // Indent a whole block when several lines are selected.
         const blockStart = sourceCode.lastIndexOf('\n', start - 1) + 1;
         const block = sourceCode.slice(blockStart, end);
-        const indented = block.split('\n').map((line) => `  ${line}`).join('\n');
-        replaceRange(target, blockStart, end, indented, start + 2, end + 2 * block.split('\n').length);
+        const pad = ' '.repeat(settings.indentSize);
+        const indented = block.split('\n').map((line) => `${pad}${line}`).join('\n');
+        replaceRange(target, blockStart, end, indented, start + settings.indentSize, end + settings.indentSize * block.split('\n').length);
         return;
       }
-      // Одиночный Tab: вставляем отступ как native-правку, каретка встаёт
-      // сразу после него (смещение — как раньше, по settings.indentSize).
+      // Одиночный Tab: отступ задаётся настройкой indentSize, а каретка
+      // встаёт сразу после него.
+      const tabText = ' '.repeat(settings.indentSize);
       const tabAt = start + settings.indentSize;
-      replaceRange(target, start, end, '  ', tabAt, tabAt);
+      replaceRange(target, start, end, tabText, tabAt, tabAt);
     }
   };
 
