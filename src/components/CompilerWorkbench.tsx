@@ -61,6 +61,22 @@ const STAGES: Array<{ id: CompilerPhase; label: string }> = [
   { id: 'interpreter', label: 'Выполнение' },
 ];
 
+/**
+ * Исходные ширины столбцов таблицы лексем.
+ *
+ * Здесь, а не в LexerView, потому что LexerView монтируется условно по этапу и
+ * размонтируется при каждом уходе с «Лексера». Ширины живут в CompilerWorkbench —
+ * он не размонтируется при смене этапа, поэтому растянутый столбец не сбрасывается.
+ */
+const LEXER_DEFAULT_WIDTHS: Record<string, number> = {
+  index: 52,
+  lexeme: 112,
+  pair: 86,
+  table: 80,
+  state: 240,
+  line: 68,
+};
+
 function useIsDesktop(): boolean {
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
@@ -106,6 +122,11 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
   const [caret, setCaret] = useState({ line: 1, column: 1 });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // Ширины столбцов лексера переживают размонтирование LexerView при смене этапа.
+  const [lexerWidths, setLexerWidths] = useState<Record<string, number>>(LEXER_DEFAULT_WIDTHS);
+
+  const changeLexerWidth = (key: string, width: number) =>
+    setLexerWidths((current) => ({ ...current, [key]: Math.round(width) }));
 
   useNativeTheme(settings.theme);
 
@@ -204,7 +225,15 @@ export const CompilerWorkbench: React.FC<CompilerWorkbenchProps> = ({
           </div>
         ) : (
           <>
-            {activePhase === 'lexer' && <LexerView lexer={compilation.lexer} onSelectLine={setFocusedLine} />}
+            {activePhase === 'lexer' && (
+              <LexerView
+                lexer={compilation.lexer}
+                widths={lexerWidths}
+                defaultWidths={LEXER_DEFAULT_WIDTHS}
+                onWidthsChange={changeLexerWidth}
+                onSelectLine={setFocusedLine}
+              />
+            )}
             {activePhase === 'syntax' && <SyntaxView parser={compilation.parser} onSelectLine={setFocusedLine} />}
             {activePhase === 'semantic' && <SemanticView semantic={compilation.semantic} onSelectLine={setFocusedLine} />}
             {activePhase === 'poliz' && <PolizView poliz={compilation.poliz} />}
