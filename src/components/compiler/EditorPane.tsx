@@ -41,6 +41,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   onSourceCodeChange,
   inputText,
   onInputTextChange,
+  presetTitle,
   allErrors,
   interpreter,
   onRun,
@@ -74,14 +75,23 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     Math.max(1, lines.length),
   );
 
-  // A different program resets the caret to its first line and clears any
-  // line that was selected through an error or a table row.
+  // Смена программы сбрасывает каретку на первую строку и снимает выбор
+  // строки из таблицы. Следим именно за сменой программы (presetTitle),
+  // а не за каждым изменением sourceCode: иначе эффект срабатывал бы на
+  // каждый набранный символ и сбрасывал каретку во время набора.
   useEffect(() => {
     setCaret({ line: 1, column: 1 });
+    // Статусбар живёт в родителе и получает позицию только через этот колбэк —
+    // без него он продолжал бы показывать строку из прежней программы.
+    onCaretChange?.({ line: 1, column: 1 });
+    // Сам textarea тоже нужно вернуть в начало: браузер сохраняет прежнее
+    // смещение каретки, и позиция в поле расходится со статусбаром.
+    const textarea = textareaRef.current;
+    if (textarea) textarea.setSelectionRange(0, 0);
     onFocusLine(null);
     scrollRef.current?.scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceCode]);
+  }, [presetTitle]);
 
   // Пока есть ошибки — показываем их; когда программа снова стала корректной,
   // возвращаемся к выводу, иначе результат выполнения остаётся скрытым.
