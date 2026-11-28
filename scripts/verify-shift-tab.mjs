@@ -155,34 +155,6 @@ results.push({
   ok: state.value.split('\n')[3] === 'a as 1',
 });
 
-// --- Shift+Tab учитывает settings.indentSize = 4 ---
-await page.evaluate(() => {
-  localStorage.setItem(
-    'forma.settings.v1',
-    JSON.stringify({ theme: 'light', fontSize: 14, lineNumbers: true, wordWrap: false, minimap: true, activeLineHighlight: true, autoRun: false, showPipelineStatus: true, indentSize: 4, tabSize: 4 }),
-  );
-});
-await page.reload({ waitUntil: 'networkidle' });
-await page.waitForSelector('.code-editor');
-const CODE4 = 'program var\n  dim a int\nbegin\n      a as 1\nend.';
-await setCode(CODE4);
-state = await readState();
-const before6 = state.value;
-await setCaret(lineEnd(before6, 3));
-await page.keyboard.press('Shift+Tab');
-await page.waitForTimeout(150);
-state = await readState();
-results.push({
-  test: 'Shift+Tab при indentSize=4',
-  expected: '"      a as 1"(12) -> "  a as 1"(8)',
-  actual: `${JSON.stringify(before6.split('\n')[3])}(${before6.split('\n')[3].length}) -> ${JSON.stringify(state.value.split('\n')[3])}(${state.value.split('\n')[3].length})`,
-  caret: { start: state.start, end: state.end },
-  ok: state.value.split('\n')[3] === '  a as 1',
-});
-
-// Возвращаем настройки по умолчанию, чтобы прогон не влиял на следующие.
-await page.evaluate(() => localStorage.removeItem('forma.settings.v1'));
-
 // --- Shift+Tab при каретке в начале строки с отступом ---
 await setCode(CODE);
 state = await readState();
@@ -216,6 +188,38 @@ results.push({
   caret: { start: state.start, end: state.end },
   ok: state.value.split('\n')[3] === '  a as 1',
 });
+
+// --- Shift+Tab учитывает settings.indentSize = 4.
+//     Идёт последним: настройка меняется через localStorage и перезагрузку,
+//     поэтому более ранние проверки должны идти при indentSize = 2. ---
+await page.evaluate(() => {
+  localStorage.setItem(
+    'forma.settings.v1',
+    JSON.stringify({ theme: 'light', fontSize: 14, lineNumbers: true, wordWrap: false, minimap: true, activeLineHighlight: true, autoRun: false, showPipelineStatus: true, indentSize: 4, tabSize: 4 }),
+  );
+});
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.code-editor');
+const CODE4 = 'program var\n  dim a int\nbegin\n      a as 1\nend.';
+await setCode(CODE4);
+state = await readState();
+const before6 = state.value;
+await setCaret(lineEnd(before6, 3));
+await page.keyboard.press('Shift+Tab');
+await page.waitForTimeout(150);
+state = await readState();
+results.push({
+  test: 'Shift+Tab при indentSize=4',
+  expected: '"      a as 1"(12) -> "  a as 1"(8)',
+  actual: `${JSON.stringify(before6.split('\n')[3])}(${before6.split('\n')[3].length}) -> ${JSON.stringify(state.value.split('\n')[3])}(${state.value.split('\n')[3].length})`,
+  caret: { start: state.start, end: state.end },
+  ok: state.value.split('\n')[3] === '  a as 1',
+});
+
+// Возвращаем настройки по умолчанию, чтобы прогон не влиял на следующие.
+await page.evaluate(() => localStorage.removeItem('forma.settings.v1'));
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.code-editor');
 
 console.log(`\n=== Прогон ${process.argv[2] ?? ''} ===`);
 for (const r of results) {
