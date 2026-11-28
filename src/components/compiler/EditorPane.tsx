@@ -266,6 +266,8 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           '--editor-font-size': `${settings.fontSize}px`,
           '--editor-line-height': `${lineHeight}px`,
           '--gutter-width': `${gutterWidth}px`,
+          // Ширина символа табуляции в пробелах — настройка «Ширина табуляции».
+          '--editor-tab-size': String(settings.tabSize),
         } as React.CSSProperties}
       >
         <div className="code-inner">

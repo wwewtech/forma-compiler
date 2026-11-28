@@ -1166,7 +1166,8 @@
   resize: none;
   overflow: hidden;
   white-space: pre;
-  tab-size: 2;
+  /* Ширина табуляции приходит из настроек редактора. */
+  tab-size: var(--editor-tab-size, 2);
   outline: none;
 }
 
