@@ -102,6 +102,16 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   useEffect(() => {
     if (!focusedLine || focusedLine < 1) return;
     scrollRef.current?.scrollTo({ top: Math.max(0, (focusedLine - 4) * lineHeight), behavior: 'smooth' });
+    // Строку выбрали в таблице, а не курсором. Подсветка и каретка уже
+    // показывают её, но статусбар в родителе узнаёт позицию только через
+    // onCaretChange — без этого он остаётся на прежней строке.
+    const textarea = textareaRef.current;
+    if (textarea) {
+      const lineText = textarea.value.split('\n')[focusedLine - 1] ?? '';
+      const next = { line: focusedLine, column: Math.min(1, lineText.length + 1) };
+      setCaret(next);
+      onCaretChange?.(next);
+    }
   }, [focusedLine, lineHeight]);
 
   const updateCaret = (textarea: HTMLTextAreaElement) => {
@@ -122,7 +132,12 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     for (let i = 0; i < Math.min(line - 1, lines.length); i++) offset += lines[i].length + 1;
     textarea.focus();
     textarea.setSelectionRange(offset, offset);
-    setCaret({ line, column: 1 });
+    const next = { line, column: 1 };
+    setCaret(next);
+    // Статусбар живёт в родителе и узнаёт позицию только через этот колбэк:
+    // без него клик по строке таблицы подсвечивает строку в коде, а подпись
+    // внизу остаётся от прежней позиции.
+    onCaretChange?.(next);
   };
 
   // Программные правки (Ctrl+D, Tab, Shift+Tab) обязаны попадать в нативную
