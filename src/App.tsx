@@ -112,6 +112,20 @@ export function App() {
     return nextResult;
   }, []);
 
+  // Автозапуск: если включён в настройках, программа пересобирается после
+  // каждой правки кода. Задержка нужна, чтобы не компилировать на каждый
+  // символ — при быстром наборе срабатывает только последнее изменение.
+  useEffect(() => {
+    if (!settings.autoRun) return;
+    // Первый рендер и смену программы пропускаем: там компиляция уже
+    // выполнена через execute, повторный запуск был бы лишним.
+    if (sourceCode === lastRunSource) return;
+    const timer = window.setTimeout(() => {
+      execute(sourceCode, inputText, false);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [settings.autoRun, sourceCode, inputText, lastRunSource, execute]);
+
   const focusEditor = useCallback(() => {
     window.requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.code-editor')?.focus());
   }, []);
