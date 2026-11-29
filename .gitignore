@@ -46,3 +46,7 @@ videos/**/.hyperframes/
 videos/**/node_modules/
 # Служебный вывод линтера
 lint-out.txt
+
+# Временные сообщения коммитов
+.commit-msg.txt
+.git-commit-msg.txt
