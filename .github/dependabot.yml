@@ -1,7 +1,9 @@
 version: 2
 updates:
   # Зависимости приложения: React, Vite, Tailwind, библиотеки интерфейса.
-  - package-ecosystem: npm
+  # Проект использует Bun (bun.lock), поэтому экосистема — bun, а не npm:
+  # с npm Dependabot падает с ошибкой «Bun is misconfigured in this repository».
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
