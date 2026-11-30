@@ -3,6 +3,39 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии следуют [семантическому версионированию](https://semver.org/lang/ru/).
 
+## [Не выпущено]
+
+### Изменено
+
+- Зависимости обновлены через Dependabot (5 заявок смержено):
+  - `@types/node` 22.20.5 → 26.6.11
+  - `lucide-react` 0.546.0 → 1.82.0
+  - `@google/genai` 2.32.0 → 3.6.1
+  - `express` 4.21.2 → 5.3.0, `@types/express` 4.17.21 → 5.0.6
+  - групповая заявка: `vite` 8.3.0 → 8.4.0, `esbuild` 0.25.0 → 0.28.2,
+    `@types/react` 19.3.0 → 19.3.3, `react-resizable-panels` 4.24.2 → 4.24.3,
+    `docx` 9.16.0 → 9.16.1, `shadcn` 4.23.0 → 4.23.1, `autoprefixer` 10.4.21 → 10.7.0
+- Автоматизация зависимостей: `.github/dependabot.yml` переведён с экосистемы
+  `npm` на `bun`. С `npm` Dependabot падал на каждом запуске с ошибкой
+  «Bun is misconfigured in this repository», потому что проект использует
+  `bun.lock` без `package-lock.json`.
+
+### Убрано
+
+- Семь пакетов, оставшихся от AI Studio и нигде не импортируемых:
+  `@google/genai`, `docx`, `dotenv`, `express`, `@types/express`,
+  `autoprefixer`, `esbuild`. Проверено поиском реальных импортов
+  (`from '...'`, `require('...')`), `@import` в CSS и упоминаний в конфигах.
+  Было 21 зависимость и 11 dev-зависимостей (32), стало 17 и 8 (25).
+
+### Проверено
+
+Все наборы после обновлений: `test:ui` 114/114, `test:e2e` 24/24,
+`test:ide` 11/11, `test:rewrite` 35/35, `test:ux` 19/19, `test:footer` 21/21,
+`test:dupes` 11/11, `test:newline` 7/7, `test:highlight` 6/6,
+`test:unit` 12 pass / 0 fail, 11 тестов дефектов (65 проверок),
+`audit:contrast` 0 проблем. `lint` и `build` без ошибок.
+
 ## [1.1.0] — 2026-11-29
 
 ### Добавлено
