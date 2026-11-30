@@ -3,18 +3,22 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии следуют [семантическому версионированию](https://semver.org/lang/ru/).
 
-## [Не выпущено]
+## [1.2.0] — 2026-11-30
 
 ### Изменено
 
-- Зависимости обновлены через Dependabot (5 заявок смержено):
+- Зависимости обновлены через Dependabot, смержено 5 заявок. Остались в проекте:
   - `@types/node` 22.20.5 → 26.6.11
   - `lucide-react` 0.546.0 → 1.82.0
-  - `@google/genai` 2.32.0 → 3.6.1
-  - `express` 4.21.2 → 5.3.0, `@types/express` 4.17.21 → 5.0.6
-  - групповая заявка: `vite` 8.3.0 → 8.4.0, `esbuild` 0.25.0 → 0.28.2,
-    `@types/react` 19.3.0 → 19.3.3, `react-resizable-panels` 4.24.2 → 4.24.3,
-    `docx` 9.16.0 → 9.16.1, `shadcn` 4.23.0 → 4.23.1, `autoprefixer` 10.4.21 → 10.7.0
+  - `vite` 8.3.0 → 8.4.0
+  - `@types/react` 19.3.0 → 19.3.3
+  - `react-resizable-panels` 4.24.2 → 4.24.3
+  - `shadcn` 4.23.0 → 4.23.1
+
+  Обновлены, но затем удалены как неиспользуемые (см. «Убрано»):
+  `@google/genai` 2.32.0 → 3.6.1, `express` 4.21.2 → 5.3.0,
+  `@types/express` 4.17.21 → 5.0.6, `esbuild` 0.25.0 → 0.28.2,
+  `autoprefixer` 10.4.21 → 10.7.0, `docx` 9.16.0 → 9.16.1
 - Автоматизация зависимостей: `.github/dependabot.yml` переведён с экосистемы
   `npm` на `bun`. С `npm` Dependabot падал на каждом запуске с ошибкой
   «Bun is misconfigured in this repository», потому что проект использует
