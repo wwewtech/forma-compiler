@@ -57,3 +57,7 @@ ready.docx
 # Промежуточные версии записки (собираются скриптами)
 ready_filled.docx
 ready_final.docx
+
+# Промежуточные версии готовой записки
+ready2_filled.docx
+ready2_final.docx
