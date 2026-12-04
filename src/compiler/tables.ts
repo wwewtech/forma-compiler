@@ -191,3 +191,53 @@ export function isAssignable(target: DataType, source: DataType): boolean {
   if (target === 'float' && source === 'int') return true;
   return false;
 }
+
+/**
+ * Машинное представление числа для таблицы TN (Таблица 3.3 пояснительной записки).
+ *
+ * Методичка ПГУТИ требует в TN не только строковую лексему, но и машинный код:
+ * - для int (bin/oct/dec/hex) — 32-битный дополнительный код: hex-запись и
+ *   младшие 16 бит двоичного кода группами по 4 бита;
+ * - для float — 32-битный формат одинарной точности IEEE 754: hex-запись,
+ *   знак S (1 бит), смещённый порядок E (8 бит в 2сс и 10сс), старшие 12 бит
+ *   мантиссы M.
+ *
+ * Строковая лексема возвращается отдельным полем, чтобы её можно было вывести
+ * рядом в скобках.
+ */
+export function formatTnMachineRepresentation(entry: {
+  lexeme: string;
+  kind: 'bin' | 'oct' | 'dec' | 'hex' | 'real';
+  dataType: 'int' | 'float';
+  value: number;
+}): { typeLabel: string; machineRepr: string; lexemeInParens: string } {
+  if (entry.dataType === 'float') {
+    const buf = new ArrayBuffer(4);
+    const view = new DataView(buf);
+    view.setFloat32(0, entry.value, false);
+    const bits = view.getUint32(0, false);
+    const hex = '0x' + bits.toString(16).toUpperCase().padStart(8, '0');
+    const bin = bits.toString(2).padStart(32, '0');
+    const sBit = bin[0];
+    const eBits = bin.slice(1, 9);
+    const mBits = bin.slice(9, 21);
+    return {
+      typeLabel: 'float (веществ.)',
+      machineRepr: `${hex} (IEEE 754: S=${sBit}, E=${eBits}₂ [${parseInt(eBits, 2)}], M=${mBits}…₂; знач. ${entry.value})`,
+      lexemeInParens: `(${entry.lexeme})`,
+    };
+  }
+  const u32 = entry.value >>> 0;
+  const hex = '0x' + u32.toString(16).toUpperCase().padStart(8, '0');
+  const low16 = (u32 & 0xffff)
+    .toString(2)
+    .padStart(16, '0')
+    .replace(/(.{4})(?=.)/g, '$1 ');
+  const sysLabel =
+    entry.kind === 'bin' ? '2сс' : entry.kind === 'oct' ? '8сс' : entry.kind === 'hex' ? '16сс' : '10сс';
+  return {
+    typeLabel: `int (${sysLabel})`,
+    machineRepr: `${hex} (машинный код: …${low16}₂; знач. ${entry.value})`,
+    lexemeInParens: `(${entry.lexeme})`,
+  };
+}

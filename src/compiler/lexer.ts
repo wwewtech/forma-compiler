@@ -375,13 +375,13 @@ export function tokenize(source: string): LexerResult {
         }
         if (isOctDigit(c)) {
           state = 'O';
-          path.push('8сс(O)');
+          path.push('O');
           buf += advance();
           continue;
         }
         if (isDigit(c)) {
           state = 'D';
-          path.push('10сс(D)');
+          path.push('D');
           buf += advance();
           continue;
         }
@@ -476,7 +476,7 @@ export function tokenize(source: string): LexerResult {
         }
         if (isDigit(c)) {
           state = 'D';
-          path.push('10сс(D)');
+          path.push('D');
           buf += advance();
           continue;
         }

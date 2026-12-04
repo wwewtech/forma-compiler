@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/data-table';
 import {
   formatDelimiterDisplay,
+  formatTnMachineRepresentation,
   LexerResult,
   LexerStep,
   TL_TABLE,
@@ -179,14 +180,22 @@ export const LexerView: React.FC<LexerViewProps> = ({
             <div className="board-card-body">
               {lexer.tn.length > 0 ? (
                 <div className="board-rows">
-                  {lexer.tn.map((entry) => (
-                    <div key={entry.index} className="board-row board-row-4">
-                      <span className="mono muted tabular-nums">{entry.index}</span>
-                      <span className="mono strong">{entry.lexeme}</span>
-                      <span className="mono tone-type">{entry.dataType}</span>
-                      <span className="mono tone-number align-right">{entry.value}</span>
-                    </div>
-                  ))}
+                  {lexer.tn.map((entry) => {
+                    // Машинное представление обязательно по методичке: в TN не может
+                    // быть только строковая лексема. Для int — 32-битный код, для
+                    // float — формат IEEE 754 одинарной точности.
+                    const machine = formatTnMachineRepresentation(entry);
+                    return (
+                      <div key={entry.index} className="board-row board-row-4 is-number-row">
+                        <span className="mono muted tabular-nums">{entry.index}</span>
+                        <span className="mono strong">{machine.lexemeInParens}</span>
+                        <span className="mono tone-type">{machine.typeLabel}</span>
+                        <span className="mono tone-number tn-machine-repr" title={machine.machineRepr}>
+                          {machine.machineRepr}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : <p className="board-empty">Числовых констант нет</p>}
             </div>
