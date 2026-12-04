@@ -3623,6 +3623,42 @@ button.ide-statusbar-item:hover {
   grid-template-columns: 30px minmax(0, 1fr) 56px 72px;
 }
 
+/*
+ * Строка таблицы чисел TN: последняя колонка содержит машинное представление
+ * (32-битный код для int, IEEE 754 для float), поэтому шире обычной.
+ */
+.board-row-4.is-number-row {
+  grid-template-columns: 26px 74px minmax(0, 1fr);
+  grid-auto-rows: auto;
+  align-items: baseline;
+  row-gap: 2px;
+}
+
+/* Машинное представление занимает отдельную строку под записью: в колонку
+   шириной около 350 px 32-битный код с расшифровкой не помещается. */
+.board-row-4.is-number-row .tn-machine-repr {
+  grid-column: 1 / -1;
+  padding-top: 2px;
+}
+
+.tn-lexeme-parens {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.tn-machine-repr {
+  /* Базовое правило .board-row ставит nowrap — здесь нужен перенос,
+     иначе 32-битный код с расшифровкой вылезает за карточку. */
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
 .board-row-3 {
   grid-template-columns: 30px minmax(0, 1fr) 76px;
 }
