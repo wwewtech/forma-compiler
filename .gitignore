@@ -68,3 +68,6 @@ ready2_final.backup.docx
 
 # Промежуточные версии при пересъёмке скриншотов
 ready2_final.before-figures.docx
+
+# Промежуточные версии при сжатии листинга
+ready2_final.before-compact.docx
