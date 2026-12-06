@@ -73,42 +73,92 @@ export const POLIZ_EXTRA_OPS = {
   WRITE: { code: 25, lexeme: 'W' },
 } as const;
 
+/**
+ * Индексная запись для бинарного поиска.
+ * key  — лексема из TW_TABLE / TL_TABLE;
+ * code — её ИСХОДНЫЙ номер в таблице методички (нумерация с 1).
+ *
+ * Важно: сортируется только этот индекс, сами TW_TABLE и TL_TABLE
+ * остаются в порядке из методички. Поэтому код, который получает
+ * вызывающая сторона, всегда совпадает с номером в таблице.
+ */
 interface SortedLookupEntry {
   key: string;
   code: number; // 1-based code in TW_TABLE / TL_TABLE
 }
 
+/**
+ * Строит вспомогательный индекс: копию таблицы, отсортированную
+ * лексикографически, с сохранением исходного кода каждого элемента.
+ *
+ * Вызывается ОДИН раз при загрузке модуля (см. TW_SORTED_INDEX и
+ * TL_SORTED_INDEX ниже), а не на каждый поиск — поэтому сортировка
+ * не влияет на время лексического анализа.
+ */
 function buildSortedIndex(table: readonly string[]): readonly SortedLookupEntry[] {
   return table
     .map((key, idx) => ({ key, code: idx + 1 }))
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
+/**
+ * Бинарный поиск по отсортированному индексу за O(log N).
+ *
+ * Это ключевое место по требованию к курсовой: линейный перебор
+ * («тупо по порядку») не допускается. Здесь классический алгоритм
+ * с двумя границами: на каждом шаге диапазон поиска сокращается вдвое.
+ *
+ * Для TW (19 записей) это 4-5 сравнений вместо 19 в среднем при переборе,
+ * для TL (21 запись) — 4-5 вместо 21. Замерено скриптом
+ * scripts/verify-tn-search.mjs.
+ *
+ * @returns исходный 1-индексированный код лексемы или 0, если не найдена
+ *          (0 выбран как «не найдено», потому что реальные коды с 1).
+ */
 function binarySearchCode(sorted: readonly SortedLookupEntry[], target: string): number {
-  let lo = 0;
-  let hi = sorted.length - 1;
-  while (lo <= hi) {
-    const mid = (lo + hi) >>> 1;
+  let lo = 0;                      // нижняя граница диапазона поиска
+  let hi = sorted.length - 1;      // верхняя граница диапазона поиска
+  while (lo <= hi) {               // пока диапазон не сузился до пустого
+    const mid = (lo + hi) >>> 1;   // середина (побитовый сдвиг = деление на 2)
     const midKey = sorted[mid].key;
-    if (midKey === target) return sorted[mid].code;
-    if (midKey < target) lo = mid + 1;
-    else hi = mid - 1;
+    if (midKey === target) return sorted[mid].code;  // нашли — отдаём код
+    if (midKey < target) lo = mid + 1;               // искомое правее
+    else hi = mid - 1;                               // искомое левее
   }
-  return 0;
+  return 0;                        // не нашли
 }
 
-/** Лексикографически упорядоченные индексные таблицы для бинарного поиска O(log N) */
+/**
+ * Готовые отсортированные индексы для TW и TL.
+ * Строятся один раз при импорте модуля.
+ */
 export const TW_SORTED_INDEX: readonly SortedLookupEntry[] = buildSortedIndex(TW_TABLE);
 export const TL_SORTED_INDEX: readonly SortedLookupEntry[] = buildSortedIndex(TL_TABLE);
 
+/**
+ * look(TW) из методички: поиск лексемы в таблице ключевых слов.
+ * Возвращает 1-индексированный код или 0, если это не ключевое слово.
+ */
 export function lookTW(word: string): number {
   return binarySearchCode(TW_SORTED_INDEX, word);
 }
 
+/**
+ * look(TL) из методички: поиск лексемы в таблице разделителей.
+ * Возвращает 1-индексированный код или 0, если это не разделитель.
+ *
+ * Через эту же функцию лексер находит многосимвольные разделители
+ * (>=, <=, <>) и перевод строки ('\n' — код 20).
+ */
 export function lookTL(delim: string): number {
   return binarySearchCode(TL_SORTED_INDEX, delim);
 }
 
+/**
+ * Отображаемое имя разделителя для интерфейса.
+ * Перевод строки в таблице хранится как реальный '\n', но пользователю
+ * показывается словами — иначе в таблице была бы пустая ячейка.
+ */
 export function formatDelimiterDisplay(lexeme: string): string {
   return lexeme === '\n' ? 'Перенос строки' : lexeme;
 }
@@ -178,6 +228,11 @@ export function lookupBinaryOpType(
   return null;
 }
 
+/**
+ * Проверка унарной операции «not».
+ * По правилам варианта 112315 допускается только not от bool → bool.
+ * Если операнд не bool, возвращается null, и СеА выдаёт ошибку SEM-03.
+ */
 export function lookupUnaryOpType(operator: 'not', operand: DataType): DataType | null {
   if (operator === 'not' && operand === 'bool') {
     return 'bool';
@@ -185,6 +240,20 @@ export function lookupUnaryOpType(operator: 'not', operand: DataType): DataType 
   return null;
 }
 
+/**
+ * Правило совместимости типов при присваивании «as».
+ *
+ * Разрешено:
+ *   - точное совпадение типа (int → int, float → float, bool → bool);
+ *   - НЕЯВНОЕ РАСШИРЕНИЕ int → float (целое безопасно превращается
+ *     в вещественное без потери точности).
+ *
+ * Запрещено:
+ *   - float → int (потеря дробной части);
+ *   - любое приведение с bool (bool не совместим с числами).
+ *
+ * При нарушении СеА выдаёт ошибку SEM-05.
+ */
 export function isAssignable(target: DataType, source: DataType): boolean {
   if (target === source) return true;
   // Неявное расширение int -> float допустимо при присваивании
