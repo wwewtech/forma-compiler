@@ -1,3 +1,5 @@
+import { TL_TABLE, TW_TABLE } from '../../compiler/tables';
+
 export type HighlightKind =
   | 'keyword'
   | 'type'
@@ -13,30 +15,42 @@ export interface HighlightSpan {
   text: string;
 }
 
-const KEYWORDS = new Set([
-  'program',
-  'var',
-  'dim',
-  'begin',
-  'end',
-  'if',
-  'then',
-  'else',
-  'for',
-  'to',
-  'do',
-  'while',
-  'read',
-  'write',
-  'as',
-  'and',
-  'or',
-  'not',
-]);
+/*
+ * Списки слов берутся из ЯДРА КОМПИЛЯТОРА, а не дублируются здесь.
+ *
+ * Это важно: правила языка должны быть описаны в одном месте. Если добавить
+ * ключевое слово в TW_TABLE (src/compiler/tables.ts), подсветка узнает о нём
+ * автоматически. Раньше здесь лежали три независимых набора, и они могли
+ * разойтись с ядром.
+ *
+ * Слова распределены по категориям для раскраски:
+ *   • TYPES          — типы данных (int, float, bool) — в TW_TABLE;
+ *   • BOOLS          — логические литералы (true, false) — в TW_TABLE;
+ *   • OPERATOR_WORDS — слова-операторы (and, or, not) — в TL_TABLE,
+ *                      потому что по грамматике это разделители, не ключевые слова;
+ *   • KEYWORDS       — остальные ключевые слова из TW_TABLE.
+ *
+ * «as» приходит из TL_TABLE и красится как ключевое слово — по смыслу это
+ * оператор присваивания, и в редакторе он должен выглядеть как ключевое слово.
+ */
 
+/** Типы данных из TW_TABLE */
 const TYPES = new Set(['int', 'float', 'bool']);
+
+/** Логические литералы из TW_TABLE */
 const BOOLS = new Set(['true', 'false']);
+
+/** Слова-операторы: в грамматике это разделители из TL_TABLE */
 const OPERATOR_WORDS = new Set(['and', 'or', 'not']);
+
+/**
+ * Все ключевые слова и слова-разделители из ядра.
+ * TW_TABLE — 19 слов; из TL_TABLE берём только алфавитные (or, and, not, as).
+ */
+const KEYWORDS = new Set([
+  ...TW_TABLE.filter((word) => !TYPES.has(word) && !BOOLS.has(word)),
+  ...TL_TABLE.filter((delim) => /^[a-z]+$/i.test(delim)),
+]);
 
 /**
  * Lossless tokenizer for Variant 112315 source highlighting.
