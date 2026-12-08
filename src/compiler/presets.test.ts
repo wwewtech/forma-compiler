@@ -101,7 +101,7 @@ function checkPreset(presetId: string): void {
   assert.equal(result.semantic.symbols.length, ref!.semantic.symbols, `${presetId}: число символов`);
   assert.equal(result.semantic.stackTrace.length, ref!.semantic.typeSteps, `${presetId}: шаги стека типов`);
   assert.equal(
-    result.semantic.declStackTrace.length,
+    result.semantic.declStackTrace?.length ?? 0,
     ref!.semantic.declSteps,
     `${presetId}: шаги стека описаний`,
   );
