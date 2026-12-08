@@ -74,3 +74,9 @@ ready2_final.before-compact.docx
 
 # Промежуточная версия перед правкой шрифта
 ready2_final.before-fontfix.docx
+
+# Временные кропы схем для OCR
+img-work/
+
+# Каталог сборки PDF
+final-pdf/
