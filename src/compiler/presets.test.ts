@@ -99,7 +99,13 @@ function checkPreset(presetId: string): void {
   assert.equal(result.parser.derivation.length, ref!.parser.derivation, `${presetId}: число шагов вывода`);
 
   assert.equal(result.semantic.symbols.length, ref!.semantic.symbols, `${presetId}: число символов`);
-  assert.equal(result.semantic.stackTrace.length, ref!.semantic.typeSteps, `${presetId}: шаги стека типов`);
+  assert.equal(
+    result.semantic.stackTrace.length,
+    ref!.semantic.typeSteps,
+    `${presetId}: шаги стека типов`,
+  );
+  // declStackTrace объявлен опциональным в SemanticResult — при ошибке
+  // разбора СеА его может не быть. Считаем 0 в этом случае.
   assert.equal(
     result.semantic.declStackTrace?.length ?? 0,
     ref!.semantic.declSteps,
