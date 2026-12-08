@@ -1,0 +1,1431 @@
+[
+  {
+    "id": "valid-1-radices-and-branch",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim x, binVal, octVal, hexVal, total int\n  dim ratio float\n  dim isLarge bool\nbegin\n  # Проверка всех систем счисления и ветвления #\n  read(x);\n  binVal as 101B;\n  octVal as 17O;\n  hexVal as 1AH;\n  total as x + binVal + octVal + hexVal - 10D;\n  ratio as total / 4 + 2.5E-1;\n  isLarge as (total >= 40) and not (x = 0);\n  if isLarge then\n    write(total, ratio, true)\n  else\n    write(total, ratio, false)\nend.",
+    "inputs": [
+      "12"
+    ],
+    "lexer": {
+      "tokens": 111,
+      "tn": 8,
+      "ti": 7,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 462,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 7,
+      "typeSteps": 55,
+      "declSteps": 13,
+      "errors": []
+    },
+    "poliz": {
+      "items": 57,
+      "labels": 2
+    },
+    "interpreter": {
+      "steps": 51,
+      "output": [
+        "48",
+        "12.25",
+        "true"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "valid-2-for-factorial-sum",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim n, i, fact, sumSq int\nbegin\n  # Вычисление факториала и суммы квадратов #\n  read(n);\n  fact as 1;\n  sumSq as 0;\n  for i as 1 to n do\n    fact as fact * i : sumSq as sumSq + i * i;\n  write(n, fact, sumSq)\nend.",
+    "inputs": [
+      "5"
+    ],
+    "lexer": {
+      "tokens": 66,
+      "tn": 2,
+      "ti": 4,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 200,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 4,
+      "typeSteps": 27,
+      "declSteps": 6,
+      "errors": []
+    },
+    "poliz": {
+      "items": 42,
+      "labels": 1
+    },
+    "interpreter": {
+      "steps": 143,
+      "output": [
+        "5",
+        "120",
+        "55"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "valid-3-while-euclid",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b int\nbegin\n  # Поиск наибольшего общего делителя методом вычитания #\n  read(a, b);\n  while a <> b do\n    if a > b then\n      a as a - b\n    else\n      b as b - a;\n  write(a)\nend.",
+    "inputs": [
+      "48",
+      "18"
+    ],
+    "lexer": {
+      "tokens": 54,
+      "tn": 0,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 92,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 22,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 31,
+      "labels": 3
+    },
+    "interpreter": {
+      "steps": 86,
+      "output": [
+        "6"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "valid-4-physics-trajectory",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim t int\n  dim v0, g, h, half float\n  dim aloft bool\nbegin\n  # Расчёт высоты брошенного вверх тела #\n  read(v0);\n  g as 9.81;\n  half as .5;\n  for t as 1 to 5 do\n    h as v0 * t - half * g * t * t : aloft as h >= 0 : write(t, h, aloft)\nend.",
+    "inputs": [
+      "25.0"
+    ],
+    "lexer": {
+      "tokens": 79,
+      "tn": 5,
+      "ti": 6,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 214,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 6,
+      "typeSteps": 36,
+      "declSteps": 12,
+      "errors": []
+    },
+    "poliz": {
+      "items": 48,
+      "labels": 1
+    },
+    "interpreter": {
+      "steps": 197,
+      "output": [
+        "1",
+        "20.095",
+        "true",
+        "2",
+        "30.38",
+        "true",
+        "3",
+        "30.855",
+        "true",
+        "4",
+        "21.52",
+        "true",
+        "5",
+        "2.375",
+        "true"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "valid-5-logic-classifier",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim val, low, high, code int\n  dim inRange, onBorder bool\nbegin\n  # Классификация попадания числа в отрезок #\n  read(val, low, high);\n  inRange as (val >= low) and (val <= high);\n  onBorder as (val = low) or (val = high);\n  if inRange and not onBorder then\n    code as 1\n  else\n    if onBorder then\n      code as 2\n    else\n      code as 0;\n  write(inRange, onBorder, code)\nend.",
+    "inputs": [
+      "15",
+      "10",
+      "20"
+    ],
+    "lexer": {
+      "tokens": 101,
+      "tn": 3,
+      "ti": 6,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 413,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 6,
+      "typeSteps": 43,
+      "declSteps": 10,
+      "errors": []
+    },
+    "poliz": {
+      "items": 53,
+      "labels": 4
+    },
+    "interpreter": {
+      "steps": 42,
+      "output": [
+        "true",
+        "false",
+        "1"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "minimal-derivation",
+    "category": "minimal",
+    "errorKind": null,
+    "code": "program var\n  dim a, b int\nbegin\n  a as 10 + 2 * 3;\n  b as a - 4;\n  write(b)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 34,
+      "tn": 4,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 73,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 15,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 15,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 15,
+      "output": [
+        "12"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "err-lex-bad-char",
+    "category": "error",
+    "errorKind": "lexical",
+    "code": "program var\n  dim a int\nbegin\n  a as 10 @ 5;\n  write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 12,
+      "tn": 1,
+      "ti": 1,
+      "errors": [
+        [
+          "LEX-03",
+          4,
+          11
+        ]
+      ]
+    },
+    "parser": {
+      "derivation": 0,
+      "errors": [],
+      "hasTree": false,
+      "hasAst": false
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 0,
+      "declSteps": 0,
+      "errors": []
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "LEX-03",
+        4,
+        11
+      ]
+    ]
+  },
+  {
+    "id": "err-lex-hex-no-h",
+    "category": "error",
+    "errorKind": "lexical",
+    "code": "program var\n  dim x int\nbegin\n  x as 1AF;\n  write(x)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 11,
+      "tn": 0,
+      "ti": 1,
+      "errors": [
+        [
+          "LEX-05",
+          4,
+          8
+        ]
+      ]
+    },
+    "parser": {
+      "derivation": 0,
+      "errors": [],
+      "hasTree": false,
+      "hasAst": false
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 0,
+      "declSteps": 0,
+      "errors": []
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "LEX-05",
+        4,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "err-lex-comment-dot",
+    "category": "error",
+    "errorKind": "lexical",
+    "code": "program var\n  dim a int\nbegin\n  # Комментарий с точкой. Ошибка #\n  a as 5;\n  write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 9,
+      "tn": 0,
+      "ti": 1,
+      "errors": [
+        [
+          "LEX-01",
+          4,
+          25
+        ]
+      ]
+    },
+    "parser": {
+      "derivation": 0,
+      "errors": [],
+      "hasTree": false,
+      "hasAst": false
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 0,
+      "declSteps": 0,
+      "errors": []
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "LEX-01",
+        4,
+        25
+      ]
+    ]
+  },
+  {
+    "id": "err-syn-no-dot",
+    "category": "error",
+    "errorKind": "syntax",
+    "code": "program var\n  dim a int\nbegin\n  a as 7;\n  write(a)\nend",
+    "inputs": [],
+    "lexer": {
+      "tokens": 20,
+      "tn": 1,
+      "ti": 1,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 9,
+      "errors": [
+        [
+          "SYN-08",
+          6,
+          1
+        ]
+      ],
+      "hasTree": false,
+      "hasAst": false
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 0,
+      "declSteps": 0,
+      "errors": []
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "SYN-08",
+        6,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "err-syn-no-then",
+    "category": "error",
+    "errorKind": "syntax",
+    "code": "program var\n  dim a int\nbegin\n  a as 5;\n  if a > 0\n    write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 26,
+      "tn": 2,
+      "ti": 1,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 9,
+      "errors": [
+        [
+          "SYN-15",
+          6,
+          5
+        ]
+      ],
+      "hasTree": false,
+      "hasAst": false
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 0,
+      "declSteps": 0,
+      "errors": []
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "SYN-15",
+        6,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "err-sem-undeclared",
+    "category": "error",
+    "errorKind": "semantic",
+    "code": "program var\n  dim x int\nbegin\n  x as y + 1;\n  write(x)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 23,
+      "tn": 1,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 37,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 3,
+      "declSteps": 3,
+      "errors": [
+        [
+          "SEM-02",
+          4,
+          8
+        ]
+      ]
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "SEM-02",
+        4,
+        8
+      ]
+    ]
+  },
+  {
+    "id": "err-sem-redeclared",
+    "category": "error",
+    "errorKind": "semantic",
+    "code": "program var\n  dim a, b int\n  dim a float\nbegin\n  a as 1;\n  write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 27,
+      "tn": 1,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 40,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 4,
+      "declSteps": 7,
+      "errors": [
+        [
+          "SEM-01",
+          3,
+          1
+        ]
+      ]
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "SEM-01",
+        3,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "err-sem-type-mismatch",
+    "category": "error",
+    "errorKind": "semantic",
+    "code": "program var\n  dim a int\n  dim flag bool\nbegin\n  flag as true;\n  a as 5 + flag;\n  if a then write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 35,
+      "tn": 1,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 79,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 8,
+      "declSteps": 6,
+      "errors": [
+        [
+          "SEM-04",
+          6,
+          10
+        ],
+        [
+          "SEM-06",
+          7,
+          3
+        ]
+      ]
+    },
+    "poliz": null,
+    "interpreter": null,
+    "allErrors": [
+      [
+        "SEM-04",
+        6,
+        10
+      ],
+      [
+        "SEM-06",
+        7,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "err-run-div-zero",
+    "category": "error",
+    "errorKind": "runtime",
+    "code": "program var\n  dim d int\n  dim res float\nbegin\n  read(d);\n  res as 10 / d;\n  write(res)\nend.",
+    "inputs": [
+      "0"
+    ],
+    "lexer": {
+      "tokens": 33,
+      "tn": 1,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 62,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 7,
+      "declSteps": 6,
+      "errors": []
+    },
+    "poliz": {
+      "items": 10,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 6,
+      "output": [],
+      "errors": [
+        [
+          "RUN-15",
+          0,
+          0
+        ]
+      ]
+    },
+    "allErrors": [
+      [
+        "RUN-15",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "id": "hard-1-nested-loops",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim i, j, product int\nbegin\n  for i as 1 to 5 do\n    for j as 1 to 5 do\n      write(i * j)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 38,
+      "tn": 2,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 84,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 13,
+      "declSteps": 5,
+      "errors": []
+    },
+    "poliz": {
+      "items": 35,
+      "labels": 2
+    },
+    "interpreter": {
+      "steps": 509,
+      "output": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "2",
+        "4",
+        "6",
+        "8",
+        "10",
+        "3",
+        "6",
+        "9",
+        "12",
+        "15",
+        "4",
+        "8",
+        "12",
+        "16",
+        "20",
+        "5",
+        "10",
+        "15",
+        "20",
+        "25"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-2-while-nested",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim power, step, acc int\nbegin\n  power as 1;\n  step as 0;\n  while step < 6 do\n    step as step + 1;\n  write(step, power)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 45,
+      "tn": 3,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 160,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 18,
+      "declSteps": 5,
+      "errors": []
+    },
+    "poliz": {
+      "items": 23,
+      "labels": 1
+    },
+    "interpreter": {
+      "steps": 88,
+      "output": [
+        "6",
+        "1"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-3-deep-if",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim x int\nbegin\n  read(x);\n  if x > 0 then\n    if x > 3 then\n      if x > 6 then\n        if x > 9 then\n          write(1)\n        else\n          write(2)\n      else\n        write(3)\n    else\n      write(4)\n  else\n    write(5)\nend.",
+    "inputs": [
+      "7"
+    ],
+    "lexer": {
+      "tokens": 74,
+      "tn": 8,
+      "ti": 1,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 146,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 30,
+      "declSteps": 3,
+      "errors": []
+    },
+    "poliz": {
+      "items": 41,
+      "labels": 8
+    },
+    "interpreter": {
+      "steps": 31,
+      "output": [
+        "2"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-4-long-expression",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b, c, result int\nbegin\n  a as 2;\n  b as 3;\n  c as 4;\n  result as (a + b) * c - a * b + (c - a) * (b + 1) - (a + b + c) * 2 + a * b * c;\n  write(result)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 80,
+      "tn": 4,
+      "ti": 4,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 215,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 4,
+      "typeSteps": 55,
+      "declSteps": 6,
+      "errors": []
+    },
+    "poliz": {
+      "items": 45,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 45,
+      "output": [
+        "28"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-5-all-radices",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim d, o, h, b, sum int\n  dim f float\nbegin\n  b as 11111111B;\n  o as 777O;\n  h as 0FFFH;\n  d as 999D;\n  sum as b + o + h + d;\n  f as sum / 4 + 1.5E2;\n  write(sum, f)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 70,
+      "tn": 6,
+      "ti": 6,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 194,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 6,
+      "typeSteps": 31,
+      "declSteps": 10,
+      "errors": []
+    },
+    "poliz": {
+      "items": 33,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 33,
+      "output": [
+        "5860",
+        "1615.0"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-6-logic-chain",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim x int\n  dim a, b, c bool\nbegin\n  read(x);\n  a as x > 0;\n  b as x < 10;\n  c as (a and b) and not (x = 5) or (x >= 3) and (x <= 5);\n  if c then\n    write(1)\n  else\n    write(0)\nend.",
+    "inputs": [
+      "5"
+    ],
+    "lexer": {
+      "tokens": 83,
+      "tn": 5,
+      "ti": 4,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 182,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 4,
+      "typeSteps": 41,
+      "declSteps": 8,
+      "errors": []
+    },
+    "poliz": {
+      "items": 40,
+      "labels": 2
+    },
+    "interpreter": {
+      "steps": 38,
+      "output": [
+        "1"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-7-many-vars",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a1, a2, a3, a4, a5, a6 int\n  dim b1, b2, b3 float\n  dim c1, c2, c3 bool\nbegin\n  a1 as 1;\n  a2 as 2;\n  a3 as a1 + a2;\n  a4 as a3 * 2;\n  a5 as a4 - a1;\n  a6 as a5 + a3;\n  b1 as a6 / 3;\n  b2 as b1 * 2;\n  b3 as b2 - b1;\n  c1 as a6 > a5;\n  c2 as b3 > b2;\n  c3 as c1 and not c2;\n  write(a6, b3, c3)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 127,
+      "tn": 3,
+      "ti": 12,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 365,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 12,
+      "typeSteps": 62,
+      "declSteps": 18,
+      "errors": []
+    },
+    "poliz": {
+      "items": 64,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 64,
+      "output": [
+        "8",
+        "2.666666667",
+        "true"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-8-semicolon-separated",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b int\nbegin\n  a as 1; b as 2; a as a + b; b as a * b; write(a, b)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 40,
+      "tn": 2,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 88,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 18,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 21,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 21,
+      "output": [
+        "3",
+        "6"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-9-deep-arithmetic",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim r int\nbegin\n  r as (((((1 + 2) * 3) - 4) * 5) + 6);\n  write(r)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 41,
+      "tn": 6,
+      "ti": 1,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 94,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 19,
+      "declSteps": 3,
+      "errors": []
+    },
+    "poliz": {
+      "items": 16,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 16,
+      "output": [
+        "31"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-10-mixed-types",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim i int\n  dim f, g float\nbegin\n  i as 7;\n  f as i / 2;\n  g as f * 2 + i;\n  write(i, f, g)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 47,
+      "tn": 2,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 98,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 21,
+      "declSteps": 7,
+      "errors": []
+    },
+    "poliz": {
+      "items": 22,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 22,
+      "output": [
+        "7",
+        "3.5",
+        "14.0"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-11-for-downto",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim i, total int\nbegin\n  total as 0;\n  for i as 5 to 1 do\n    total as total + i;\n  write(total)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 38,
+      "tn": 3,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 113,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 13,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 26,
+      "labels": 1
+    },
+    "interpreter": {
+      "steps": 14,
+      "output": [
+        "0"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-12-read-many",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b, c, sum int\nbegin\n  read(a);\n  read(b);\n  read(c);\n  sum as a + b + c;\n  write(sum)\nend.",
+    "inputs": [
+      "3",
+      "4",
+      "5"
+    ],
+    "lexer": {
+      "tokens": 49,
+      "tn": 0,
+      "ti": 4,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 79,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 4,
+      "typeSteps": 10,
+      "declSteps": 6,
+      "errors": []
+    },
+    "poliz": {
+      "items": 16,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 16,
+      "output": [
+        "12"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-13-nested-begin",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim x, y int\nbegin\n  read(x);\n  y as 0;\n  if x > 1 then\n    y as x * 2\n  else\n    y as 0;\n  if y > 3 then\n    y as y + 1;\n  write(y)\nend.",
+    "inputs": [
+      "2"
+    ],
+    "lexer": {
+      "tokens": 61,
+      "tn": 4,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 128,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 26,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 33,
+      "labels": 3
+    },
+    "interpreter": {
+      "steps": 30,
+      "output": [
+        "5"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-14-while-if-mix",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim i, odd, even int\nbegin\n  i as 0;\n  odd as 0;\n  even as 0;\n  while i < 10 do\n    i as i + 1;\n  odd as 3;\n  even as 7;\n  write(odd, even)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 60,
+      "tn": 5,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 180,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 24,
+      "declSteps": 5,
+      "errors": []
+    },
+    "poliz": {
+      "items": 32,
+      "labels": 1
+    },
+    "interpreter": {
+      "steps": 145,
+      "output": [
+        "3",
+        "7"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-15-long-write",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a int\n  dim b float\n  dim c bool\nbegin\n  a as 42;\n  b as 3.5;\n  c as true;\n  write(a, b, c, a + 1, b * 2, false)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 53,
+      "tn": 4,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 121,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 24,
+      "declSteps": 9,
+      "errors": []
+    },
+    "poliz": {
+      "items": 26,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 26,
+      "output": [
+        "42",
+        "3.5",
+        "true",
+        "43",
+        "7.0",
+        "false"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-16-negation",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b, diff int\nbegin\n  a as 3;\n  b as 10;\n  diff as a - b;\n  write(diff)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 37,
+      "tn": 2,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 88,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 11,
+      "declSteps": 5,
+      "errors": []
+    },
+    "poliz": {
+      "items": 14,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 14,
+      "output": [
+        "-7"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-17-hex-uppercase",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim h, b, o int\nbegin\n  h as 0ABCH;\n  b as 1111111111B;\n  b as 1111111111B;\n  o as 7777O;\n  write(h, b, o)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 44,
+      "tn": 3,
+      "ti": 3,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 120,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 3,
+      "typeSteps": 14,
+      "declSteps": 5,
+      "errors": []
+    },
+    "poliz": {
+      "items": 19,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 19,
+      "output": [
+        "2748",
+        "1023",
+        "4095"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-18-comment-heavy",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a int\nbegin\n  # первый комментарий #\n  a as 1;\n  # второй комментарий #\n  a as a + 2;\n  # третий комментарий #\n  write(a)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 31,
+      "tn": 2,
+      "ti": 1,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 51,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 1,
+      "typeSteps": 9,
+      "declSteps": 3,
+      "errors": []
+    },
+    "poliz": {
+      "items": 11,
+      "labels": 0
+    },
+    "interpreter": {
+      "steps": 11,
+      "output": [
+        "3"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-19-deep-tree",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim a, b int\nbegin\n  a as 0;\n  while a < 3 do\n    a as a + 1;\n  for b as 1 to 2 do\n    if b > 1 then\n      write(a)\n    else\n      write(b)\nend.",
+    "inputs": [],
+    "lexer": {
+      "tokens": 57,
+      "tn": 4,
+      "ti": 2,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 121,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 2,
+      "typeSteps": 25,
+      "declSteps": 4,
+      "errors": []
+    },
+    "poliz": {
+      "items": 42,
+      "labels": 4
+    },
+    "interpreter": {
+      "steps": 93,
+      "output": [
+        "1",
+        "3"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  },
+  {
+    "id": "hard-20-stress",
+    "category": "valid",
+    "errorKind": null,
+    "code": "program var\n  dim n, i, acc, sq int\n  dim ratio float\n  dim flag bool\nbegin\n  read(n);\n  acc as 0;\n  sq as 0;\n  for i as 1 to n do\n    acc as acc + i;\n  for i as 1 to n do\n    sq as sq + i * i;\n  ratio as acc / n;\n  flag as (acc > 10) and not (n = 0);\n  if flag then\n    sq as sq - 20\n  else\n    sq as 0;\n  write(acc, ratio, flag, sq)\nend.",
+    "inputs": [
+      "4"
+    ],
+    "lexer": {
+      "tokens": 124,
+      "tn": 4,
+      "ti": 6,
+      "errors": []
+    },
+    "parser": {
+      "derivation": 369,
+      "errors": [],
+      "hasTree": true,
+      "hasAst": true
+    },
+    "semantic": {
+      "symbols": 6,
+      "typeSteps": 60,
+      "declSteps": 12,
+      "errors": []
+    },
+    "poliz": {
+      "items": 87,
+      "labels": 4
+    },
+    "interpreter": {
+      "steps": 198,
+      "output": [
+        "10",
+        "2.5",
+        "false",
+        "0"
+      ],
+      "errors": []
+    },
+    "allErrors": []
+  }
+]
