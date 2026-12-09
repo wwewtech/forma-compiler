@@ -1,7 +1,7 @@
 {
   "name": "forma-compiler",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "description": "Среда компиляции модельного языка: лексер, синтаксис, семантика, ПОЛИЗ и стековая машина (вариант 112315)",
   "license": "MIT",
