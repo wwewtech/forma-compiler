@@ -1,6 +1,6 @@
-[package]
+﻿[package]
 name = "forma-compiler"
-version = "0.1.0"
+version = "1.2.2"
 description = "Desktop shell for the Forma compiler"
 edition = "2021"
 
