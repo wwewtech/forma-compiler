@@ -1,8 +1,8 @@
-import re
+﻿import re
 from pypdf import PdfReader
 import pymupdf
 
-PDF = r"C:\Users\pasha\Desktop\program\ready2_final.pdf"
+PDF = r"ready2_final.pdf"
 r = PdfReader(PDF)
 pages = [(p.extract_text() or '') for p in r.pages]
 full = "\n".join(pages)

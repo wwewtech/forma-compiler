@@ -15,9 +15,14 @@ src-tauri/gen/
 test-results/
 playwright-report/
 shots/desktop-*.png
+shots/exe-*.png
 
 # Локальные сборки: готовые файлы публикуются в релизах
 release/
+
+# Документы пояснительной записки собираются отдельно, в репозитории не хранятся
+*.docx
+*.pdf
 
 # Редакторы и ОС
 .vscode/*
@@ -40,49 +45,22 @@ yarn-error.log*
 # Временные файлы
 *.tmp
 *.bak
-# Видео HyperFrames: рендеры и служебные файлы не храним в репозитории
-videos/**/out/
-videos/**/.hyperframes/
-videos/**/node_modules/
-# Служебный вывод линтера
 lint-out.txt
 
 # Временные сообщения коммитов
 .commit-msg.txt
 .git-commit-msg.txt
 
-# Готовый документ пояснительной записки (5.7 МБ, собирается отдельно)
-ready.docx
+# Видео HyperFrames: рендеры и служебные файлы не храним в репозитории
+videos/**/out/
+videos/**/.hyperframes/
+videos/**/node_modules/
 
-# Промежуточные версии записки (собираются скриптами)
-ready_filled.docx
-ready_final.docx
-
-# Промежуточные версии готовой записки
-ready2_filled.docx
-ready2_final.docx
-
-# Результаты правки записки
-ready2_final.pdf
-ready2_final.backup.docx
-
-# Промежуточные версии при пересъёмке скриншотов
-ready2_final.before-figures.docx
-
-# Промежуточные версии при сжатии листинга
-ready2_final.before-compact.docx
-
-# Промежуточная версия перед правкой шрифта
-ready2_final.before-fontfix.docx
-
-# Временные кропы схем для OCR
+# Временные папки при разборе схем и сборке PDF
+work/
+work-diagrams/
 img-work/
-
-# Каталог сборки PDF
 final-pdf/
 
-# ��������� ����� �������
-work/
-
-# ��������� ������ exe
-shots/exe-*.png
+# Локальные бинарники
+winpty-agent.exe
