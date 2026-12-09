@@ -9,7 +9,7 @@
 
 <a href="https://github.com/wwewtech/forma-compiler/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/wwewtech/forma-compiler/ci.yml?branch=main&label=CI&style=flat-square"></a>
 <a href="LICENSE"><img alt="Лицензия" src="https://img.shields.io/badge/лицензия-MIT-111111?style=flat-square"></a>
-<a href="https://github.com/wwewtech/forma-compiler/releases"><img alt="Релиз" src="https://img.shields.io/badge/версия-1.0.0-111111?style=flat-square"></a>
+<a href="https://github.com/wwewtech/forma-compiler/releases"><img alt="Релиз" src="https://img.shields.io/badge/версия-1.2.2-111111?style=flat-square"></a>
 <img alt="Платформа" src="https://img.shields.io/badge/Windows-x64-111111?style=flat-square">
 <img alt="Стек" src="https://img.shields.io/badge/React_19_·_TypeScript_·_Tauri_2-111111?style=flat-square">
 
@@ -106,8 +106,17 @@
 
 | Файл | Что это |
 | :--- | :--- |
-| `forma-1.0.0-setup.exe` | обычная установка с ярлыком и удалением через «Приложения» |
-| `forma-1.0.0-portable.exe` | запуск без установки, можно носить на флешке |
+| `forma-1.2.2-setup.exe` | обычная установка с ярлыком и удалением через «Приложения» |
+| `forma-1.2.2-portable.exe` | запуск без установки, можно носить на флешке |
+| `checksums-1.2.2.txt` | SHA-256 обоих файлов, если нужно сверить загрузку |
+
+Проверить целостность скачанного файла:
+
+```powershell
+Get-FileHash .\forma-1.2.2-setup.exe -Algorithm SHA256
+```
+
+Полученный хеш должен совпасть со строкой из `checksums-1.2.2.txt`.
 
 Требуется Windows 10 или 11 (64-бит) и WebView2 — он встроен в Windows 11 и почти во все сборки Windows 10.
 
