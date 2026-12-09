@@ -282,6 +282,15 @@ const fresh = async (opts = {}) => {
 
 // ══════════════════════════════════════════════════════════
 // ДЕФЕКТ 9: ширина табуляции ни на что не влияет
+//
+// ИСПРАВЛЕНИЕ ТЕСТА. Раньше проверка была такой же, как в дефекте 8:
+// нажимали Tab и мерили число вставленных пробелов. Это неверно — по
+// EditorPane.tsx:267 вставка Tab зависит ТОЛЬКО от indentSize, а tabSize
+// управляет ДРУГИМ: CSS-свойством tab-size (визуальная ширина табуляции,
+// index.css:1170). Из-за этого тест «подтверждал» несуществующий дефект.
+//
+// Правильная проверка: переключить tabSize и измерить CSS-свойство
+// tab-size у .code-editor.
 // ══════════════════════════════════════════════════════════
 {
   let fails = 0;
@@ -292,22 +301,21 @@ const fresh = async (opts = {}) => {
     await page.waitForTimeout(600);
     await page.locator('.settings-nav-item', { hasText: 'Редактор' }).click();
     await page.waitForTimeout(300);
+    // Выбираем 4 для «Ширина табуляции» (второй блок .settings-choice)
     await page.locator('.settings-choice').nth(1).locator('button', { hasText: '4' }).click();
     await page.waitForTimeout(500);
     const stored = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('forma.settings.v1') ?? '{}').tabSize);
+    const cssTabSize = await page.evaluate(() =>
+      getComputedStyle(document.querySelector('.code-editor')).tabSize);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    const editor = page.locator('.code-editor');
-    await editor.click();
-    await page.keyboard.press('Control+a');
-    await page.keyboard.press('Delete');
-    await editor.click();
-    await page.keyboard.press('Tab');
-    await page.waitForTimeout(400);
-    const spaces = (await editor.inputValue()).length;
-    details.push(`сохранено ${stored}, вставлено ${spaces}`);
-    if (stored === 4 && spaces !== 4) fails += 1;
+    details.push(`сохранено ${stored}, CSS tab-size ${cssTabSize}`);
+    if (stored === 4 && cssTabSize === '4') {
+      // дефект опровергнут: настройка действует
+    } else {
+      fails += 1;
+    }
     await page.close();
   }
   record('9', 'Настройка «Ширина табуляции» ни на что не влияет', 'UX — настройка не действует',
@@ -317,6 +325,11 @@ const fresh = async (opts = {}) => {
 
 // ══════════════════════════════════════════════════════════
 // ДЕФЕКТ 10: автозапуск не работает
+//
+// ИСПРАВЛЕНИЕ ТЕСТА. Раньше строка вставлялась через Control+End, то есть
+// ПОСЛЕ завершающей точки «end.». Лексер останавливается на точке (2,11),
+// поэтому число лексем не менялось — тест «подтверждал» несуществующий
+// дефект. Вставлять надо ВНУТРЬ программы (перед «end.»).
 // ══════════════════════════════════════════════════════════
 {
   let fails = 0;
@@ -337,10 +350,15 @@ const fresh = async (opts = {}) => {
     await page.waitForTimeout(500);
     const editor = page.locator('.code-editor');
     await editor.click();
-    await page.keyboard.press('Control+End');
     const before = await page.evaluate(() =>
       (document.querySelector('.ide-statusbar')?.textContent ?? '').match(/(\d+)\s*лексем/)?.[1] ?? null);
-    await page.keyboard.insertText('\n# новая строка #');
+    // Ставим каретку на предпоследнюю строку (перед «end.») и вставляем
+    // оператор ВНУТРЬ программы.
+    await page.keyboard.press('Control+End');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('End');
+    await page.keyboard.insertText('\nwrite(98765);');
     await page.waitForTimeout(2000);
     const after = await page.evaluate(() =>
       (document.querySelector('.ide-statusbar')?.textContent ?? '').match(/(\d+)\s*лексем/)?.[1] ?? null);
