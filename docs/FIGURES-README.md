@@ -86,6 +86,6 @@
 ```bash
 bun run build
 bunx vite preview --port 4173 --strictPort --host 127.0.0.1
-bun scripts/capture-figures.mjs     # снять все кадры
-bun scripts/verify-figures.mjs      # проверить содержимое
+bun run shots:figures     # снять все кадры
+bun run verify:figures      # проверить содержимое
 ```

@@ -190,7 +190,7 @@ if(14) int(1) program(4) read(11) then(13) to(17) true(18) var(5) while(8) write
 
 **Сверка с эталоном IEEE 754:** `2.5 → 0x40200000`, `0.1 → 0x3DCCCCCD`, `-1 (int32) → 0xFFFFFFFF` — значения совпадают с вычисленными независимо через `DataView`.
 
-**Проверки** (`bun scripts/test-tn-machine.mjs`, 16 проверок):
+**Проверки** (`bun run test:tn`, 16 проверок):
 
 | Проверка | Результат |
 |---|---|

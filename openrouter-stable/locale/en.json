@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "OpenRouter stable proxy",
+    "description": "Loopback OpenRouter proxy for DSH: injects provider routing (Meta first) and retries upstream 429/5xx with backoff before streaming starts, so free-pool rate limits no longer fail turns.",
+    "detail": "docs/DETAIL.md"
+  }
+}
