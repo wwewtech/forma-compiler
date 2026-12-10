@@ -50,6 +50,7 @@ lint-out.txt
 # Временные сообщения коммитов
 .commit-msg.txt
 .git-commit-msg.txt
+_msg.txt
 
 # Видео HyperFrames: рендеры и служебные файлы не храним в репозитории
 videos/**/out/
