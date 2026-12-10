@@ -122,6 +122,15 @@ jobs:
       - name: Синхронизация темы окна
         run: node scripts/theme-sync.mjs
 
+      - name: Машинное представление в TN
+        run: node scripts/test-tn-machine.mjs
+
+      - name: Отступ по Shift+Tab
+        run: node scripts/verify-shift-tab.mjs
+
+      - name: Кадры для рисунков раздела 5
+        run: node scripts/verify-figures.mjs
+
       - name: Сохранить скриншоты при падении
         if: failure()
         uses: actions/upload-artifact@v7
