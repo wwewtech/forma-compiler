@@ -1,6 +1,9 @@
 <div align="center">
 
-**Форма** — среда компиляции модельного языка: от исходного текста до выполнения на стековой машине.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg">
+  <img src=".github/banner-light.svg" alt="Форма — среда компиляции модельного языка" width="100%">
+</picture>
 
 </div>
 
