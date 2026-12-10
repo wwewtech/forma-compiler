@@ -138,8 +138,16 @@ bun run test:footer      # 21 проверка нижней строки сос�
 bun run test:round4      # 19 проверок дерева и хоткеев
 bun run test:ux          # 19 проверок панелей и меню
 bun run test:ide         # 11 проверок редактора
-bun run test:zones       # зоны интерфейса без переполнений
 bun run test:dupes       # 11 проверок на дублирующие кнопки
+```
+
+Точечные проверки одного поведения:
+
+```bash
+bun run test:presets     # 39 проверок каталога программ
+bun run test:newline     # подписи переноса строки в редакторе
+bun run test:highlight   # подсветка следует за курсором
+bun run test:zones       # зоны интерфейса без переполнений
 ```
 
 Визуальные аудиты:
