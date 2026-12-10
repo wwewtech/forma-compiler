@@ -182,6 +182,31 @@ const gutter = await page.evaluate(() => {
 check('Номера строк прижаты к правому краю', gutter && gutter.textAlign === 'right' && gutter.gap <= 2,
   `${gutter?.textAlign}, зазор ${gutter?.gap}`);
 
+// ── 6b. Номер строки с ошибкой красный ──
+// В CSS было два правила `.line-number-gutter > div.has-error`: первое красило
+// в var(--danger), второе (позже) — в var(--ink). Каскад отдавал победу
+// второму, и метка ошибки становилась графитовой. Проверяем, что цвет
+// действительно красный, а не просто «какой-то».
+await page.evaluate(() => {
+  const ta = document.querySelector('.code-editor textarea');
+  if (ta) ta.focus();
+});
+await page.keyboard.press('Control+A');
+await page.keyboard.type('program var\n  dim a int\nbegin\n  a as 5.5.5\nend.');
+await page.waitForTimeout(400);
+await page.keyboard.press('Control+Enter');
+await page.waitForTimeout(1500);
+
+const errorColor = await page.evaluate(() => {
+  const el = document.querySelector('.line-number-gutter > div.has-error');
+  if (!el) return null;
+  return getComputedStyle(el).color;
+});
+// rgb(185, 28, 28) — это var(--danger) #b91c1c в светлой теме.
+check('Номер строки с ошибкой красный, а не графитовый',
+  errorColor !== null && /^rgb\(\s*1[0-9]{2},\s*[0-9]{1,2},\s*[0-9]{1,2}\)$/.test(errorColor.replace(/\s/g, ' ')),
+  `цвет: ${errorColor}`);
+
 // ── 7. Скроллбары ──
 const scrollbar = await page.evaluate(() => {
   const el = document.querySelector('.table-scroll');
