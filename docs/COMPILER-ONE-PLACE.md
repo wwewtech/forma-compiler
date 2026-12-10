@@ -6,7 +6,7 @@
 
 ## Короткий ответ
 
-**Логика уже в одном месте.** Вся компиляция лежит в `src/compiler/`, и я проверил это поиском: вызовы `tokenize`, `analyzeSemantics`, `generatePoliz`, `executePoliz`, `lookTW`, `lookTL`, `lookupBinaryOpType`, `binarySearchCode` **не встречаются нигде вне этой папки**.
+**Логика уже в одном месте.** Вся компиляция лежит в `src/compiler/`, и проверено это поиском: вызовы `tokenize`, `analyzeSemantics`, `generatePoliz`, `executePoliz`, `lookTW`, `lookTL`, `lookupBinaryOpType`, `binarySearchCode` **не встречаются нигде вне этой папки**.
 
 Но есть два места, которые мешают «понять и объяснить»:
 
@@ -110,7 +110,7 @@ import { TW_TABLE, TL_TABLE } from '../../compiler/tables';
 
 - `README.md` — про продукт и установку;
 - `docs/COMPILER-FACTS.md` — факты для записки, а не руководство;
-- `docs/ARCHITECTURE-REVIEW.md` — мой анализ слоёв, а не пояснение логики;
+- `docs/ARCHITECTURE-REVIEW.md` — разбор слоёв, а не пояснение логики;
 - остальные — про дефекты, документ Word, скриншоты.
 
 **Чего не хватает:** одной страницы на 1–2 экрана, которая отвечает на вопросы:
@@ -126,7 +126,7 @@ import { TW_TABLE, TL_TABLE } from '../../compiler/tables';
 
 ## 4. Что предлагаю сделать
 
-Порядок — от самого полезного к самому рискованному. Я **ничего не менял**, это предложения.
+Порядок — от самого полезного к самому рискованному. **Ничего не менялось**: это предложения.
 
 ### 1. Написать `COMPILER-GUIDE.md` — обзор на 1–2 экрана
 
@@ -176,8 +176,7 @@ import { TW_TABLE, TL_TABLE } from '../../compiler/tables';
 
 ---
 
-## 6. Что я проверял
-
+## 6. Что проверялось
 | Утверждение | Чем проверено |
 |---|---|
 | Вся логика в `src/compiler/` | поиск `tokenize\|analyzeSemantics\|generatePoliz\|executePoliz\|lookTW\|lookTL\|lookupBinaryOpType\|binarySearchCode` вне `src/compiler/` — только `tokenizeForHighlight`, это другой лексер |
@@ -192,10 +191,10 @@ import { TW_TABLE, TL_TABLE } from '../../compiler/tables';
 
 ---
 
-## 7. Чего я не проверял
+## 7. Чего не проверялось
 
 - **Не замерял**, насколько быстро `tokenizeForHighlight` против `tokenize` — для редактора на 18 строк это неважно.
-- **Не смотрел**, насколько глубоко `src/utils/docxGenerator.ts` в веб-проекте дублирует логику ядра — этого файла в моём репозитории нет.
+- Насколько глубоко `src/utils/docxGenerator.ts` в веб-проекте дублирует логику ядра — не проверялось: этого файла в репозитории нет.
 - **Не оценивал**, насколько легко читать каждый из 9 модулей по отдельности — только общую структуру и наличие комментариев (ядро 9.1% непустых строк).
 
 ---
