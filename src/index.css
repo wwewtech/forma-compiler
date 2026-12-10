@@ -2678,12 +2678,6 @@ input[type='range']::-moz-range-thumb {
   font-weight: 500;
 }
 
-.line-number-gutter > div.has-error {
-  color: var(--ink);
-  font-weight: 600;
-  background: var(--surface-sunken);
-}
-
 /* Миникарта — обзор файла справа от кода. */
 .editor-minimap {
   flex: none;
