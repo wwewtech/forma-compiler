@@ -41,8 +41,8 @@
   <img src="shots/02-dark-interpreter.png" alt="Отладчик в тёмной теме" width="49%">
 </p>
 <p align="center">
-  <img src="shots/04-syntax-tree.png" alt="Дерево разбора" width="49%">
-  <img src="shots/05-error-program.png" alt="Разбор ошибки" width="49%">
+  <img src="shots/03-syntax-tree.png" alt="Дерево разбора" width="49%">
+  <img src="shots/04-error-program.png" alt="Разбор ошибки" width="49%">
 </p>
 
 Обзорный ролик на 80 секунд приложен к [релизу](https://github.com/wwewtech/forma-compiler/releases/latest). Его исходники — в [`videos/forma-tour`](videos/forma-tour).
