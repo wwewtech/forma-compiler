@@ -246,9 +246,9 @@ const nextResult = compileAndRun(code, parseInputStream(inputs));
 
 1. **Перенести `parseInputStream` и `resolveAutoPhase` из `App.tsx` в `src/compiler/index.ts`.** Это 15 строк, но они перестанут быть частью React-файла и станут доступны тестам. `resolveAutoPhase` вернёт тип `CompilerPhase` — либо его тоже перенести в `compiler/types.ts`, либо вернуть строку и типизировать в UI.
 
-2. **Вынести состояние и обработчики из `App.tsx` в хук** `src/lib/use-workspace.ts`. Тогда `App.tsx` останется разметкой, а логика состояния — в `lib`. Это стандартный приём React, не требующий Rust.
+2. **Вынести состояние и обработчики из `App.tsx` в хук** `src/lib/use-workspace.ts` (файла пока нет — его предстоит создать). Тогда `App.tsx` останется разметкой, а логика состояния — в `lib`. Это стандартный приём React, не требующий Rust.
 
-3. **Вынести расчёт отступа из `EditorPane.tsx` в `src/lib/editor-indent.ts`.** Чистая функция, тестируется без браузера.
+3. **Вынести расчёт отступа из `EditorPane.tsx` в `src/lib/editor-indent.ts`** (файла пока нет — его предстоит создать). Чистая функция, тестируется без браузера.
 
 ---
 
