@@ -30,6 +30,13 @@ src/
     hard-programs.ts   352  20 тестовых программ
     compiler.test.ts   477  12 наборов тестов
 
+> **Снимок на коммит `ba6a07b`.** Числа ниже описывают состояние на тот
+> момент. После чистки репозитория часть неиспользуемых примитивов
+> `components/ui` удалена: было 25 файлов, осталось 10 используемых
+> (button, data-table, dialog, horizontal-split, resize-handle, scroll-area,
+> sheet, split-pane, toast, tooltip). Также удалены `FormaMark.tsx`,
+> `PipelineStatus.tsx` и `lib/utils.ts` — на них не было импортов.
+
   components/        — UI, 4570 строк
     ui/               1572  25 переиспользуемых примитивов (button, dialog, table…)
     compiler/         2105  10 вью этапов (LexerView, SyntaxView…)

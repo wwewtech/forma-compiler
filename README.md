@@ -160,7 +160,7 @@ bun run audit:theme       # синхронизация темы окна
 | Стили | Tailwind CSS 4 + переменные проекта | контроль над визуальной системой |
 | Компоненты | [shadcn/ui](https://github.com/shadcn-ui/ui) | доступность из коробки, код в проекте |
 | Панели | собственный `ResizeHandle` | единое поведение всех разделителей |
-| Оболочка | [Tauri 2](https://github.com/tauri-apps/tauri) | приложение на 32 МБ, системный WebView2 |
+| Оболочка | [Tauri 2](https://github.com/tauri-apps/tauri) | приложение 4,7 МБ, системный WebView2 |
 | Шрифты | Inter + JetBrains Mono | как в GigaIDE Desktop |
 
 ## Документация
