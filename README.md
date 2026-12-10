@@ -78,8 +78,18 @@ Get-FileHash .\forma-1.2.2-setup.exe -Algorithm SHA256
 ```bash
 bun install
 bun run dev             # http://localhost:3000
+bun run build           # продакшен-сборка в dist/
+bun run preview         # предпросмотр собранной версии
 bun run desktop:dev     # запуск в окне приложения
 bun run desktop:build   # установщик NSIS в src-tauri/target/release
+bun run clean           # удалить dist/
+```
+
+Иконки пересобираются из одного исходника `src-tauri/app-icon.png`:
+
+```bash
+bun run icon            # полный набор средствами Tauri
+bun run icons:make      # только PNG нужных размеров
 ```
 
 ## Управление
@@ -159,6 +169,13 @@ bun run verify:lexers    # списки слов ядра против подс�
 bun run verify:figures   # кадры для рисунков раздела 5
 bun run verify:shift-tab # отступ по Shift+Tab при разных настройках
 bun run verify:issues    # замеры по каждому дефекту
+```
+
+Пересъёмка снимков для документов:
+
+```bash
+bun run shots:figures    # кадры для рисунков раздела 5
+bun run shots:issues     # снимки по каждому дефекту в shots/issues/
 ```
 
 Визуальные аудиты:
