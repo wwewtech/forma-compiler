@@ -40,7 +40,12 @@
   в `package.json` её не было — пакет приходил транзитивно от
   `@playwright/test`.
 - Проверки документации: `scripts/check-links.py`, `check-encoding.py`,
-  `lint-docs.py`. Описаны в `CONTRIBUTING.md`.
+  `lint-docs.py`. Описаны в `CONTRIBUTING.md` и выполняются в CI джобой
+  `Документация`. Корень репозитория вычисляется от расположения скрипта,
+  поэтому они работают и на Windows, и на Linux.
+- Восемь команд для проверок, которые раньше вызывались только напрямую:
+  `test:tn`, `verify:defects`, `verify:lexers`, `verify:figures`,
+  `verify:shift-tab`, `verify:issues`, `shots:figures`, `shots:issues`.
 - `docs/README.md` — индекс рабочих заметок с таблицей «файл — о чём —
   когда пригодится».
 
