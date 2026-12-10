@@ -2318,10 +2318,6 @@ input[type='range']::-moz-range-thumb {
   color: var(--ink);
 }
 
-.toast > button:hover {
-  color: var(--ink);
-}
-
 /* ---------- Мобильная раскладка ---------- */
 
 /*
@@ -3799,6 +3795,9 @@ dialog.app-dialog.settings-dialog {
   cursor: pointer;
   text-align: left;
   transition: border-color 110ms ease-out, background-color 110ms ease-out;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .stage-welcome-tab span {
@@ -3815,10 +3814,4 @@ dialog.app-dialog.settings-dialog {
 .stage-welcome-tab:first-child {
   font-weight: 500;
   color: var(--ink);
-}
-
-.stage-welcome-tab {
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  white-space: nowrap;
 }
