@@ -31,6 +31,9 @@ jobs:
       - name: Тесты компилятора
         run: bun run test:unit
 
+      - name: Уязвимости в зависимостях
+        run: bun audit
+
       - name: Собрать приложение
         run: bun run build
 
