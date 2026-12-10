@@ -126,3 +126,23 @@ jobs:
           name: screenshots
           path: shots/
           retention-days: 7
+
+  docs:
+    name: Документация
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Установить Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Внутренние ссылки
+        run: python scripts/check-links.py
+
+      - name: Кодировка
+        run: python scripts/check-encoding.py
+
+      - name: Разметка Markdown
+        run: python scripts/lint-docs.py
