@@ -145,9 +145,20 @@ bun run test:dupes       # 11 проверок на дублирующие кн�
 
 ```bash
 bun run test:presets     # 39 проверок каталога программ
+bun run test:tn          # 16 проверок машинного представления в TN
 bun run test:newline     # подписи переноса строки в редакторе
 bun run test:highlight   # подсветка следует за курсором
 bun run test:zones       # зоны интерфейса без переполнений
+```
+
+Сверки с пояснительной запиской:
+
+```bash
+bun run verify:defects   # сводный прогон по 11 записанным дефектам
+bun run verify:lexers    # списки слов ядра против подсветки
+bun run verify:figures   # кадры для рисунков раздела 5
+bun run verify:shift-tab # отступ по Shift+Tab при разных настройках
+bun run verify:issues    # замеры по каждому дефекту
 ```
 
 Визуальные аудиты:

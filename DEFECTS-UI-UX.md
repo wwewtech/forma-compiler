@@ -305,13 +305,13 @@ onSourceCodeChange(`${sourceCode.slice(0, start)}  ${sourceCode.slice(end)}`);
 bun run build && bunx vite preview --port 4173 --strictPort --host 127.0.0.1
 
 # все 11 за один прогон, по 3 повтора каждый
-bun scripts/verify-all-11.mjs
+bun run verify:defects
 
 # замеры координат и размеров
-bun scripts/measure-issues.mjs
+bun run verify:issues
 
 # снимки экрана
-bun scripts/shoot-issues.mjs
+bun run shots:issues
 ```
 
 Снимки: `shots/issues/` — 16 файлов.
