@@ -1,9 +1,0 @@
-# OpenRouter stable loopback proxy. Starts a local OpenAI-compatible
-# forwarder that injects OpenRouter provider routing and retries
-# upstream 429/5xx responses with backoff before streaming starts.
-- insert:
-    - id: openrouter-stable
-      name: '@local/openrouter-stable'
-      config:
-        port: 8791
-        maxRetryMs: 180000
