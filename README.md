@@ -194,10 +194,13 @@ bun run audit:theme       # синхронизация темы окна
 | [DEFECTS-UI-UX.md](DEFECTS-UI-UX.md) | классификация дефектов UI/UX |
 | [docs/](docs/README.md) | разборы архитектуры, факты о компиляторе, сверки с запиской |
 | [CHANGELOG.md](CHANGELOG.md) | история версий |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | как собрать, что проверять перед отправкой изменений |
 
 ## Лицензия
 
 [MIT](LICENSE).
+
+<sub>Правила поведения — [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), сообщения об уязвимостях — [SECURITY.md](SECURITY.md).</sub>
 
 <div align="center">
 <sub>Курсовая работа · ПГУТИ · вариант 112315 · 2026</sub>
