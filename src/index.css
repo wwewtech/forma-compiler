@@ -288,33 +288,11 @@
   overflow: hidden;
 }
 
-
 .rail-body {
   display: flex;
   height: 100%;
   flex-direction: column;
   min-height: 0;
-}
-
-.rail-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
-  padding: 0 8px 0 16px;
-  flex: none;
-}
-
-.rail-wordmark {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.rail-top-actions {
-  display: flex;
-  gap: 2px;
 }
 
 .rail-search {
@@ -408,34 +386,6 @@
   color: var(--text-faint);
 }
 
-.rail-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 8px;
-  border-top: 1px solid var(--line);
-  flex: none;
-}
-
-.rail-footer button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 5px;
-  font-size: 13px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: background-color 110ms ease-out, color 110ms ease-out;
-}
-
-.rail-footer button:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
-}
-
 /* ---------- Заголовок окна (title bar) ---------- */
 
 .app-header {
@@ -459,36 +409,6 @@
 
 .app-header.is-desktop .app-header-main {
   cursor: default;
-}
-
-.app-brand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 4px;
-  flex: none;
-}
-
-.app-logo {
-  width: 18px;
-  height: 18px;
-  color: var(--ink);
-  flex: none;
-}
-
-.app-brand-name {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.app-header-divider {
-  width: 1px;
-  height: 15px;
-  margin: 0 5px;
-  background: var(--line);
-  flex: none;
 }
 
 .app-document {
@@ -613,56 +533,6 @@
   background: var(--line);
 }
 
-.app-menu-label {
-  padding: 4px 8px 2px;
-  font-size: 11.5px;
-  color: var(--text-faint);
-}
-
-.app-menu-theme {
-  display: flex;
-  flex-direction: column;
-}
-
-.app-menu-theme button {
-  display: grid;
-  grid-template-columns: 16px 1fr 16px;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 4px;
-  font-size: 13px;
-  color: var(--ink-soft);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 100ms ease-out, color 100ms ease-out;
-}
-
-.app-menu-theme button:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
-}
-
-.app-menu-theme button > svg:first-child {
-  color: var(--text-muted);
-}
-
-.app-menu-theme button .theme-check {
-  opacity: 0;
-  color: var(--ink);
-}
-
-.app-menu-theme button.is-checked {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.app-menu-theme button.is-checked .theme-check {
-  opacity: 1;
-}
-
 /* Кнопки окна внутри собственного title bar */
 
 .window-controls {
@@ -697,81 +567,6 @@
 }
 /* ---------- Изменяемые зоны этапа ---------- */
 
-.split-zone {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-
-.split-zone-top {
-  position: relative;
-  flex: none;
-  min-height: 44px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.split-zone-top > * {
-  flex: 1;
-  min-height: 0;
-}
-
-.split-zone-bottom {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.split-zone-bottom > * {
-  flex: 1;
-  min-height: 0;
-}
-
-.split-zone-handle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  height: 11px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text-faint);
-  cursor: ns-resize;
-  transition: background-color 110ms ease-out, color 110ms ease-out;
-}
-
-.split-zone-handle:hover,
-.split-zone-handle.is-dragging {
-  background: var(--surface-sunken);
-  color: var(--ink);
-}
-
-.split-zone-handle:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-}
-
-.pair-tape.is-panel {
-  border-bottom: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.pair-tape.is-panel .pair-tape-body {
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-  overflow: auto;
-}
-
-
 /* ---------- Боковая панель ---------- */
 
 .desktop-rail {
@@ -791,7 +586,6 @@
   }
 }
 
-
 .rail-body {
   display: flex;
   height: 100%;
@@ -809,8 +603,6 @@
   flex: none;
 }
 
-
-
 .rail-name {
   /* Izhitsa выше и шире Inter, поэтому кегль и трекинг подобраны отдельно. */
   font-family: 'Izhitsa', var(--font-sans);
@@ -820,13 +612,6 @@
   line-height: 1;
   color: var(--ink);
   transform: translateY(-0.5px);
-}
-
-.rail-version {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--text-faint);
-  margin-left: auto;
 }
 
 .rail-search {
@@ -888,69 +673,6 @@
   background: var(--surface);
 }
 
-.workspace-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 44px;
-  padding: 0 8px 0 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-  flex: none;
-}
-
-.topbar-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.topbar-title h1 {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topbar-modified {
-  font-size: 12px;
-  color: var(--text-faint);
-  flex: none;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-}
-
-.topbar-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 5px;
-  font-size: 13px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: background-color 110ms ease-out, color 110ms ease-out;
-}
-
-.topbar-button:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
-}
-
-.topbar-button span {
-  display: none;
-}
-
 @media (min-width: 1140px) {
   .topbar-button span {
     display: inline;
@@ -986,7 +708,6 @@
   overflow: hidden;
 }
 
-
 .mobile-workspace {
   display: flex;
   flex-direction: column;
@@ -1012,22 +733,6 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-}
-
-.editor-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
-
-.editor-bar-name {
-  font-size: 12px;
-  color: var(--text-faint);
-  margin-right: auto;
 }
 
 .run-button {
@@ -1609,13 +1314,6 @@
   color: var(--text-faint);
 }
 
-.table-summary {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
 .text-button {
   height: 26px;
   padding: 0 8px;
@@ -1634,38 +1332,6 @@
 .text-button.is-active {
   background: var(--surface-sunken);
   color: var(--ink);
-}
-
-.pair-tape {
-  flex: none;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.pair-tape-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  font-size: 11.5px;
-  color: var(--text-faint);
-}
-
-.pair-tape-head span:last-child {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.pair-tape-body {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 19px;
-  color: var(--ink-soft);
-  max-height: 56px;
-  overflow: auto;
-  word-break: break-word;
-  font-variant-numeric: tabular-nums;
 }
 
 .stage-empty {
@@ -1824,233 +1490,17 @@
   padding-right: 12px;
 }
 
-.table-none {
-  padding: 18px 10px !important;
-  text-align: center;
-  color: var(--text-faint) !important;
-}
-
-.table-grid {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--line);
-}
-
 @media (max-width: 820px) {
   .table-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.table-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--surface);
-}
-
-.table-card > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.table-card > header span:last-child {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
-  font-weight: 400;
-}
-
-.table-card > .table-scroll {
-  max-height: 240px;
-}
-
-.token-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 1px;
-  background: var(--line);
-  padding: 1px;
-}
-
-.token-chip {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.token-chip span:first-child {
-  color: var(--ink-soft);
-}
-
-.token-chip span:last-child {
-  color: var(--text-faint);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-}
 /* ---------- Дерево разбора ---------- */
 
 /* Узлы рисуются настоящим деревом: вертикальные линии от предков,
    горизонтальная ветка к узлу и отдельная отметка у терминалов. */
 
-.tree-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 10px 12px 20px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-}
-
-.tree-row-main {
-  display: flex;
-  align-items: center;
-  min-height: 24px;
-}
-
-.tree-line {
-  flex: none;
-  width: 18px;
-  align-self: stretch;
-  position: relative;
-}
-
-.tree-line.is-continued::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--line-strong);
-}
-
-.tree-branch {
-  flex: none;
-  width: 18px;
-  align-self: stretch;
-  position: relative;
-}
-
-.tree-branch::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 50%;
-  width: 1px;
-  background: var(--line-strong);
-}
-
-.tree-branch::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  width: 9px;
-  height: 1px;
-  background: var(--line-strong);
-}
-
-.tree-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background-color 110ms ease-out, color 110ms ease-out;
-}
-
-.tree-toggle:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
-}
-
-.tree-dot {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tree-dot::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--line-strong);
-}
-
-.tree-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 110ms ease-out, color 110ms ease-out;
-}
-
-.tree-name:hover {
-  background: var(--surface-sunken);
-}
-
-.tree-name.is-nonterminal {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.tree-name.is-terminal {
-  color: var(--code-identifier);
-}
-
-.tree-line-number {
-  font-size: 10.5px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.tree-collapsed {
-  display: inline-flex;
-  align-items: center;
-  height: 16px;
-  padding: 0 5px;
-  border-radius: 3px;
-  background: var(--surface-sunken);
-  color: var(--text-faint);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-.tree-row-children {
-  display: flex;
-  flex-direction: column;
-}
 /* ---------- Лента ПОЛИЗ ---------- */
 
 .tape-card {
@@ -2191,7 +1641,6 @@ input[type='range'].debugger-slider {
   min-width: 90px;
   height: 28px;
 }
-
 
 .debugger-counter {
   display: inline-flex;
@@ -2359,17 +1808,6 @@ input[type='range'].debugger-slider {
   font-size: 12px;
   color: var(--text-faint);
 }
-
-.trace-anchor {
-  display: inline-flex;
-  align-items: center;
-  min-width: 24px;
-  min-height: 22px;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
 
 /* ---------- Диалоги ---------- */
 
@@ -2598,18 +2036,6 @@ dialog.app-dialog[open] {
   flex-wrap: nowrap;
 }
 
-.settings-row-stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.settings-row-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 /* Подпись и подсказка стоят в одну линию: подпись обычным, подсказка бледнее. */
 .settings-row-label {
   display: flex;
@@ -2662,39 +2088,11 @@ dialog.app-dialog[open] {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-.settings-preview {
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--surface-sunken);
-  font-family: var(--font-mono);
-  line-height: 1.6;
-  color: var(--code-foreground);
-  overflow: hidden;
-}
-
-.shortcut-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 24px;
-}
-
 @media (max-width: 620px) {
   .settings-grid,
   .shortcut-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.shortcut-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--ink-soft);
 }
 
 .shortcut-keys {
@@ -3175,8 +2573,6 @@ input[type='range']::-moz-range-thumb {
   min-height: 0;
 }
 
-
-
 /* Ввод и результат — отдельная нижняя панель редактора */
 
 .editor-deck {
@@ -3246,9 +2642,6 @@ input[type='range']::-moz-range-thumb {
 .data-table thead th .th-label {
   pointer-events: none;
 }
-
-
-
 
 .data-table tbody td.nowrap,
 .data-table thead th.nowrap {
@@ -3447,14 +2840,6 @@ button.ide-statusbar-item:hover {
   color: var(--warning);
 }
 
-.ide-statusbar-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  flex: none;
-}
-
 .ide-statusbar kbd {
   display: inline-flex;
   align-items: center;
@@ -3641,11 +3026,6 @@ button.ide-statusbar-item:hover {
   padding-top: 2px;
 }
 
-.tn-lexeme-parens {
-  color: var(--text-faint);
-  font-weight: 400;
-}
-
 .tn-machine-repr {
   /* Базовое правило .board-row ставит nowrap — здесь нужен перенос,
      иначе 32-битный код с расшифровкой вылезает за карточку. */
@@ -3803,10 +3183,6 @@ button.ide-statusbar-item:hover {
   padding-right: 18px;
 }
 
-.tree-scroll {
-  padding: 12px 16px 20px;
-}
-
 .stage-bar {
   padding: 0 12px;
 }
@@ -3844,24 +3220,6 @@ button.ide-statusbar-item:hover {
 
 /* Одна полоса под вкладками: каждый этап с результатом и счётчиком.
    Успех зелёный, ошибка красная, пропущенный этап приглушён. */
-
-.pipeline-status {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 0 12px;
-  height: 30px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-raised);
-  flex: none;
-  scrollbar-width: none;
-}
-
-.pipeline-status::-webkit-scrollbar {
-  display: none;
-}
 
 .pipeline-item {
   display: inline-flex;
@@ -3958,13 +3316,6 @@ button.ide-statusbar-item:hover {
 }
 
 /* ---------- Расширенные настройки ---------- */
-
-.settings-row-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
 
 /* Подсказка стоит в строке после названия и не даёт строке расти. */
 .settings-row-hint {
@@ -4131,19 +3482,6 @@ dialog.app-dialog.settings-dialog {
 .ide-statusbar-item.is-error {
   color: var(--danger);
   font-weight: 500;
-}
-
-.ide-statusbar-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  flex: none;
-}
-
-.ide-statusbar-phase {
-  font-weight: 500;
-  color: var(--ink-soft);
 }
 
 /* Этапы внутри футера занимают всю ширину и не дублируют вкладки. */
