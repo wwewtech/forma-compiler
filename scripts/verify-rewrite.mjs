@@ -200,12 +200,26 @@ await page.waitForTimeout(1500);
 const errorColor = await page.evaluate(() => {
   const el = document.querySelector('.line-number-gutter > div.has-error');
   if (!el) return null;
-  return getComputedStyle(el).color;
+  const cs = getComputedStyle(el);
+  return { color: cs.color, bg: cs.backgroundColor };
 });
-// rgb(185, 28, 28) — это var(--danger) #b91c1c в светлой теме.
+
+// Проверяем не «красный ли это на глаз», а что цвет равен --danger из темы.
+// В светлой теме это #b91c1c → rgb(185, 28, 28), в тёмной #f87171 → rgb(248, 113, 113).
+// Если каскад снова перебьёт правило на var(--ink), красный канал провалится
+// до 13, и проверка упадёт.
+const dangerOf = async () => page.evaluate(() => {
+  const probe = document.createElement('div');
+  probe.style.color = 'var(--danger)';
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+});
+const expected = await dangerOf();
 check('Номер строки с ошибкой красный, а не графитовый',
-  errorColor !== null && /^rgb\(\s*1[0-9]{2},\s*[0-9]{1,2},\s*[0-9]{1,2}\)$/.test(errorColor.replace(/\s/g, ' ')),
-  `цвет: ${errorColor}`);
+  errorColor !== null && errorColor.color === expected,
+  `цвет ${errorColor?.color}, ожидался var(--danger) = ${expected}`);
 
 // ── 7. Скроллбары ──
 const scrollbar = await page.evaluate(() => {
