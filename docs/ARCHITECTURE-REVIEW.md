@@ -35,7 +35,8 @@ src/
 > `components/ui` удалена: было 25 файлов, осталось 10 используемых
 > (button, data-table, dialog, horizontal-split, resize-handle, scroll-area,
 > sheet, split-pane, toast, tooltip). Также удалены `FormaMark.tsx`,
-> `PipelineStatus.tsx` и `lib/utils.ts` — на них не было импортов.
+> `PipelineStatus.tsx` — импортов не было. `lib/utils.ts` (реэкспорт `cn`)
+> удалялся, но возвращён: на него ссылается алиас `utils` в `components.json`.
 
   components/        — UI, 4570 строк
     ui/               1572  25 переиспользуемых примитивов (button, dialog, table…)
