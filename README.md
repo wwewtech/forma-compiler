@@ -85,12 +85,19 @@ bun run desktop:build   # установщик NSIS в src-tauri/target/release
 bun run clean           # удалить dist/
 ```
 
-Иконки пересобираются из одного исходника `src-tauri/app-icon.png`:
+Иконки пересобираются из одного исходника:
 
 ```bash
-bun run icon            # полный набор средствами Tauri
-bun run icons:make      # только PNG нужных размеров
+bun run icon                                   # полный набор средствами Tauri
+bun run icons:make -- src-tauri/app-icon.png   # только PNG, с обрезкой полей
 ```
+
+`icons:make` принимает путь к PNG или SVG: обрезает прозрачные поля по
+краям, чтобы Windows не рисовал иконку меньше, чем она есть.
+
+Обе команды создают файлы для всех платформ, включая iOS, Android и
+Windows Store. В репозитории оставлены только семь, на которые ссылается
+`tauri.conf.json`; лишние после пересборки удаляются.
 
 ## Управление
 
