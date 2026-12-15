@@ -1,10 +1,5 @@
 <div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg">
-  <img src=".github/banner-light.svg" alt="Форма — среда компиляции модельного языка" width="100%">
-</picture>
-
+  <img src=".github/banner.png" alt="Форма — среда компиляции модельного языка" width="100%">
 </div>
 
 Настольное приложение для курсовой работы по дисциплине «Теория автоматов и формальные языки» (ПГУТИ, вариант 112315).
