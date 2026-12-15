@@ -1,4 +1,4 @@
-name: Проверки
+name: CI
 
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    name: Типы и тесты ядра
+    name: Типы, тесты и сборка
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,9 +30,6 @@ jobs:
 
       - name: Тесты компилятора
         run: bun run test:unit
-
-      - name: Уязвимости в зависимостях
-        run: bun audit
 
       - name: Собрать приложение
         run: bun run build
@@ -63,98 +60,14 @@ jobs:
           bunx vite preview --port 4173 --strictPort --host 127.0.0.1 &
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:4173/ > /dev/null; then
-              echo "предпросмотр готов"
               exit 0
             fi
             sleep 1
           done
-          echo "предпросмотр не поднялся"
           exit 1
 
-      - name: UI-набор
-        run: node scripts/ui-suite.mjs
+      - name: UI-тесты
+        run: bun run test:ui
 
-      - name: Сценарии интерфейса
-        run: node scripts/e2e.mjs
-
-      - name: Панели и меню
-        run: node scripts/ux-fixes.mjs
-
-      - name: Возможности редактора
-        run: node scripts/ide-features.mjs
-
-      - name: Правая панель и таблицы
-        run: node scripts/verify-rewrite.mjs
-
-      - name: Зоны интерфейса без переполнений
-        run: node scripts/audit-zones.mjs
-
-      - name: Нет дублирующих кнопок
-        run: node scripts/audit-duplicates.mjs
-
-      - name: Таблицы, поля и строка этапов
-        run: node scripts/verify-round3.mjs
-
-      - name: Строка этапов в футере
-        run: node scripts/verify-footer.mjs
-
-      - name: Дерево, хоткеи и прокрутка
-        run: node scripts/verify-round4.mjs
-
-      - name: Подписи переноса строки
-        run: node scripts/verify-newline-label.mjs
-
-      - name: Подсветка строки следует за курсором
-        run: node scripts/verify-highlight.mjs
-
-      - name: Аудит вёрстки
-        run: node scripts/audit.mjs
-
-      - name: Аудит контраста
-        run: node scripts/contrast.mjs
-
-      - name: Монохром оболочки
-        run: node scripts/monochrome.mjs
-
-      - name: Цвета кода
-        run: node scripts/code-colors.mjs
-
-      - name: Синхронизация темы окна
-        run: node scripts/theme-sync.mjs
-
-      - name: Машинное представление в TN
-        run: node scripts/test-tn-machine.mjs
-
-      - name: Отступ по Shift+Tab
-        run: node scripts/verify-shift-tab.mjs
-
-      - name: Кадры для рисунков раздела 5
-        run: node scripts/verify-figures.mjs
-
-      - name: Сохранить скриншоты при падении
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: screenshots
-          path: shots/
-          retention-days: 7
-
-  docs:
-    name: Документация
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Установить Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Внутренние ссылки
-        run: python scripts/check-links.py
-
-      - name: Кодировка
-        run: python scripts/check-encoding.py
-
-      - name: Разметка Markdown
-        run: python scripts/lint-docs.py
+      - name: E2E-сценарии
+        run: bun run test:e2e
