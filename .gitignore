@@ -1,13 +1,8 @@
 # Зависимости
 node_modules/
-.pnp
-.pnp.js
 
 # Сборка
 dist/
-dist-ssr/
-build/
-*.local
 src-tauri/target/
 src-tauri/gen/
 
@@ -52,16 +47,8 @@ lint-out.txt
 .git-commit-msg.txt
 _msg.txt
 
-# Видео HyperFrames: рендеры и служебные файлы не храним в репозитории
-videos/**/out/
-videos/**/.hyperframes/
-videos/**/node_modules/
-
-# Временные папки при разборе схем и сборке PDF
-work/
-work-diagrams/
-img-work/
-final-pdf/
+# Промежуточные файлы scripts/make-icons.mjs
+.icon-work/
 
 # Локальные бинарники
 winpty-agent.exe

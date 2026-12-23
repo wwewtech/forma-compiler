@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 /* Акцидентный шрифт для названия продукта: Izhitsa — старинная кириллица. */
 @font-face {
   font-family: 'Izhitsa';
@@ -11,6 +10,31 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+
+/* Состояния всплывающих элементов Base UI: попапы помечаются data-open /
+   data-closed, полосы прокрутки — data-orientation. */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
 
 /* ------------------------------------------------------------------
    Форма

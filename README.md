@@ -61,7 +61,9 @@ src/
 ├── components/   интерфейс этапов и редактор
 └── lib/          настройки, темы, экспорт
 src-tauri/        оболочка Tauri (Rust)
-scripts/          UI-тесты и проверки
+public/fonts/     акцидентный шрифт Izhitsa
+scripts/          UI-тесты, e2e и сборка иконок
+.github/          CI, релизный workflow и баннер README
 ```
 
 ## Проверки
@@ -70,6 +72,7 @@ scripts/          UI-тесты и проверки
 bun run lint        # проверка типов TypeScript
 bun run test:unit   # модульные тесты компилятора и подсветки
 bun run test:ui     # UI-проверки (нужен vite preview на порту 4173)
+bun run test:e2e    # сквозные сценарии (нужен vite preview на порту 4173)
 ```
 
 ## Лицензия

@@ -1,17 +1,5 @@
 * text=auto eol=lf
 
-*.ts   text eol=lf
-*.tsx  text eol=lf
-*.js   text eol=lf
-*.jsx  text eol=lf
-*.mjs  text eol=lf
-*.css  text eol=lf
-*.json text eol=lf
-*.md   text eol=lf
-*.html text eol=lf
-*.rs   text eol=lf
-*.toml text eol=lf
-
 *.png  binary
 *.jpg  binary
 *.jpeg binary
@@ -20,5 +8,3 @@
 *.webp binary
 *.woff binary
 *.woff2 binary
-
-* linguist-vendored=false

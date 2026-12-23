@@ -12,7 +12,7 @@ export function useNativeTheme(theme: AppSettings['theme']): void {
     document.documentElement.style.colorScheme = theme;
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0b0b' : '#ffffff');
 
     const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
     if (!isTauri) return;
